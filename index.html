@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>KS TRIG SHOP — 3D Clothing Store</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#111318">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KS TRIG SHOP">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -61,7 +69,54 @@
   #themeBtn, #soundBtn { display:flex; align-items:center; gap:6px; background:rgba(255,255,255,.92); color:#111318; border:none; font-family:'Hind Siliguri','Inter',sans-serif; font-size:13px; font-weight:700; padding:9px 12px; border-radius:999px; cursor:pointer; box-shadow:0 8px 20px rgba(17,19,24,.15); white-space:nowrap; min-height:38px; }
   #searchBtn svg, #cartBtn svg { width:16px; height:16px; fill:#111318; }
   #cartCount { position:absolute; top:-5px; right:-5px; min-width:19px; height:19px; border-radius:999px; background:#dc2626; color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; padding:0 5px; }
+  #cartCount.pulse { animation:cartPulse .5s ease; }
+  @keyframes cartPulse { 0%{transform:scale(1)} 40%{transform:scale(1.6)} 100%{transform:scale(1)} }
+  .galBtn { position:absolute; top:50%; transform:translateY(-50%); width:38px; height:38px; border-radius:50%; border:none; background:rgba(17,19,24,.55); color:#fff; font-size:24px; line-height:1; cursor:pointer; display:none; align-items:center; justify-content:center; }
+  #cardGallery.multi .galBtn { display:flex; }
+  #galDots { display:none; justify-content:center; gap:6px; margin-top:7px; }
+  #cardGallery.multi #galDots { display:flex; }
+  #galDots span { width:8px; height:8px; border-radius:50%; background:#c9cedb; }
+  #galDots span.on { background:#2563eb; }
+  #galCount { display:none; position:absolute; top:8px; right:8px; background:rgba(17,19,24,.6); color:#fff; font-size:12px; font-weight:700; padding:3px 9px; border-radius:999px; }
+  #cardGallery.multi #galCount { display:block; }
+  .apThumb { position:relative; display:inline-block; margin:4px 6px 4px 0; }
+  .apThumb img { width:64px; height:64px; object-fit:cover; border-radius:10px; border:1px solid #d4dbf2; display:block; }
+  .apThumb .tb { position:absolute; top:-7px; width:20px; height:20px; border-radius:50%; border:none; background:#111318; color:#fff; font-size:11px; cursor:pointer; line-height:1; }
+  .apThumb .tl { left:-7px; } .apThumb .tr { right:14px; } .apThumb .tx { right:-7px; background:#dc2626; }
   #announce { position:fixed; top:66px; left:50%; transform:translateX(-50%); z-index:19; background:#111318; color:#fff; font-family:'Hind Siliguri','Inter',sans-serif; font-size:13px; font-weight:600; padding:8px 18px; border-radius:999px; box-shadow:0 10px 24px rgba(17,19,24,.25); display:none; max-width:92vw; text-align:center; }
+  /* ---------- Entry hints: install banner + rotate hint + toast ---------- */
+  #installBanner { position:fixed; top:64px; left:50%; transform:translate(-50%,-8px); z-index:21; display:none; align-items:center; gap:10px; background:linear-gradient(135deg,#111318,#23262e); color:#fff; font-family:'Hind Siliguri','Inter',sans-serif; padding:9px 10px 9px 16px; border-radius:999px; box-shadow:0 14px 34px rgba(17,19,24,.35); max-width:94vw; opacity:0; transition:opacity .35s ease, transform .35s ease; }
+  #installBanner.show { display:flex; opacity:1; transform:translate(-50%,0); }
+  #installBanner .ibTxt { font-size:14px; font-weight:700; white-space:nowrap; }
+  #installBtn { border:none; cursor:pointer; background:linear-gradient(135deg,#FFD97A,#F5A83D); color:#3a2403; font-family:'Hind Siliguri','Inter',sans-serif; font-size:14px; font-weight:800; padding:9px 16px; border-radius:999px; min-height:40px; white-space:nowrap; }
+  #installBtn:active { transform:scale(.96); }
+  #installAdminBtn { border:1px solid rgba(255,255,255,.4); cursor:pointer; background:rgba(255,255,255,.12); color:#fff; font-family:'Hind Siliguri','Inter',sans-serif; font-size:14px; font-weight:800; padding:9px 16px; border-radius:999px; min-height:40px; white-space:nowrap; }
+  #installAdminBtn:active { transform:scale(.96); }
+  #fsBtn { backdrop-filter:blur(14px) saturate(1.5); -webkit-backdrop-filter:blur(14px) saturate(1.5); border:1px solid rgba(255,255,255,.65); font-size:16px; }
+  #installClose { border:none; cursor:pointer; background:rgba(255,255,255,.14); color:#fff; width:32px; height:32px; border-radius:50%; font-size:15px; line-height:1; flex:none; }
+  #installSteps { position:fixed; inset:0; z-index:65; display:none; align-items:center; justify-content:center; background:rgba(17,19,24,.5); backdrop-filter:blur(4px); padding:18px; }
+  #installSteps.show { display:flex; }
+  #installSteps .isBox { background:#fff; border-radius:22px; max-width:380px; width:100%; padding:22px; font-family:'Hind Siliguri','Inter',sans-serif; color:#111318; box-shadow:0 24px 60px rgba(17,19,24,.35); }
+  #installSteps h3 { font-size:18px; font-weight:800; margin-bottom:12px; }
+  #installSteps ol { margin:0 0 14px 20px; font-size:15px; line-height:1.75; }
+  #installStepsClose { width:100%; border:none; cursor:pointer; background:#111318; color:#fff; font-family:'Hind Siliguri','Inter',sans-serif; font-size:15px; font-weight:700; padding:12px; border-radius:14px; min-height:48px; }
+  #rotateHint { position:fixed; left:50%; bottom:112px; transform:translate(-50%,8px); z-index:18; display:none; align-items:center; gap:9px; background:rgba(17,19,24,.88); color:#fff; font-family:'Hind Siliguri','Inter',sans-serif; font-size:13.5px; font-weight:600; padding:9px 8px 9px 14px; border-radius:999px; box-shadow:0 12px 30px rgba(17,19,24,.3); max-width:92vw; pointer-events:none; opacity:0; transition:opacity .35s ease, transform .35s ease; }
+  #rotateHint.show { display:flex; opacity:1; transform:translate(-50%,0); }
+  #rotateHint svg { width:20px; height:20px; flex:none; animation:rotPhone 2.2s ease-in-out infinite; }
+  @keyframes rotPhone { 0%,55% { transform:rotate(0deg); } 75%,100% { transform:rotate(90deg); } }
+  #rotateClose { pointer-events:auto; border:none; cursor:pointer; background:rgba(255,255,255,.16); color:#fff; width:28px; height:28px; border-radius:50%; font-size:13px; line-height:1; flex:none; }
+  #toast { position:fixed; top:112px; left:50%; transform:translate(-50%,-6px); z-index:22; background:rgba(17,19,24,.92); color:#fff; font-family:'Hind Siliguri','Inter',sans-serif; font-size:14px; font-weight:700; padding:10px 20px; border-radius:999px; box-shadow:0 12px 30px rgba(17,19,24,.3); max-width:92vw; text-align:center; opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease; }
+  #toast.show { opacity:1; transform:translate(-50%,0); }
+  .payBlock { display:none; margin-top:10px; background:#f7f8fb; border:1px solid #e4e7ee; border-radius:14px; padding:12px; font-family:'Hind Siliguri','Inter',sans-serif; }
+  .payBlock.show { display:block; }
+  .payBlock .payTitle { font-size:14px; font-weight:800; margin-bottom:8px; }
+  .payBlock label.payOpt { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; padding:7px 0; cursor:pointer; min-height:36px; }
+  .payBlock .payNum { font-size:13px; color:#555b6b; margin:2px 0 6px 26px; }
+  .payBlock input[type="text"] { width:100%; margin-top:6px; }
+  .emojiRow { display:flex; gap:6px; margin-top:12px; }
+  .emojiRow button { flex:1; font-size:24px; padding:10px 0; border:1px solid #e4e7ee; background:#f7f8fb; border-radius:14px; cursor:pointer; min-height:52px; }
+  .emojiRow button:active { transform:scale(.92); background:#ffe9b0; }
+  @media (max-width:640px){ #installBanner { top:58px; } #installBanner .ibTxt { font-size:13px; } #rotateHint { bottom:104px; } }
   #announce.show { display:block; }
   #wishBtn { position:absolute; top:12px; right:52px; width:32px; height:32px; border:none; border-radius:50%; background:#f1f2f4; font-size:16px; cursor:pointer; color:#9aa0a8; z-index:2; }
   #wishBtn.on { color:#dc2626; }
@@ -211,7 +266,7 @@
     #brand { font-size:13px; }
     #pillnav { bottom:26px; padding:3px; }
     #pillnav button { padding:5px 10px; font-size:12px; }
-    #joy { width:88px; height:88px; bottom:74px; }
+    #joy { width:88px; height:88px; bottom:18px; }
     #footer { display:none; }
   }
   @media (max-width:640px) {
@@ -497,6 +552,7 @@
     <button id="themeBtn" title="Theme">🎨</button>
     <button id="soundBtn" title="Sound">🔊</button>
     <button id="lightBtn"><span class="dot"></span><span id="lightBtnTxt">Light</span></button>
+    <button id="fsBtn" title="Fullscreen">⛶</button>
     <a class="wa-top" href="https://wa.me/8801704081819" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.64-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.89 1.22 3.09.15.2 2.1 3.2 5.1 4.49.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35zM12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.9-9.88a9.83 9.83 0 0 1 9.88 9.89c0 5.45-4.44 9.88-9.89 9.88zm8.42-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.47-8.41z"/></svg>
       <span>WhatsApp</span>
@@ -505,6 +561,30 @@
 </header>
 
 <div id="announce"></div>
+
+<div id="installBanner">
+  <span class="ibTxt" id="installTxt">📱 App ডাউনলোড করুন</span>
+  <button id="installBtn">User App</button>
+  <button id="installAdminBtn">Admin App</button>
+  <button id="installClose" aria-label="Close">✕</button>
+</div>
+<div id="installSteps">
+  <div class="isBox">
+    <h3 id="isTitle">📱 App ইনস্টল করুন</h3>
+    <ol id="isList">
+      <li>Chrome-এর উপরের ডানদিকের <b>⋮</b> মেনুতে ট্যাপ করুন</li>
+      <li><b>Install app</b> বা <b>Add to Home screen</b> চাপুন</li>
+      <li><b>Install / Add</b> চাপলেই হোম স্ক্রিনে App আসবে</li>
+    </ol>
+    <button id="installStepsClose">ঠিক আছে</button>
+  </div>
+</div>
+<div id="rotateHint">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#FFD97A" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><line x1="10.5" y1="18.5" x2="13.5" y2="18.5"/></svg>
+  <span id="rotateTxt">ভালো ভিউর জন্য মোবাইল বাঁকা করুন</span>
+  <button id="rotateClose" aria-label="Close">✕</button>
+</div>
+<div id="toast"></div>
 
 <div id="hero">
   <h2>Walk in.<br>Look around.</h2>
@@ -532,7 +612,13 @@
   <button class="close" id="cardClose">✕</button>
   <button id="wishBtn" title="Wishlist">♥</button>
   <div class="zone" id="cardZone">Jackets</div>
-  <img id="cardPhoto" alt="" style="display:none;width:100%;max-height:190px;object-fit:contain;border-radius:14px;margin-top:8px;background:#f4f5f7">
+  <div id="cardGallery" style="display:none;position:relative;margin-top:8px">
+    <img id="cardPhoto" alt="" style="width:100%;max-height:230px;object-fit:contain;border-radius:14px;background:#f4f5f7">
+    <button id="galPrev" class="galBtn" style="left:8px">‹</button>
+    <button id="galNext" class="galBtn" style="right:8px">›</button>
+    <div id="galDots"></div>
+    <div id="galCount"></div>
+  </div>
   <h3 id="cardName">Product</h3>
   <div class="desc" id="cardDesc"></div>
   <div class="price"><span id="cardPrice">৳0</span><small id="cardOld"></small></div>
@@ -550,6 +636,7 @@
   <input id="fName" type="text" placeholder="আপনার নাম">
   <input id="fMobile" type="tel" placeholder="মোবাইল নম্বর (01XXXXXXXXX)">
   <textarea id="fAddress" placeholder="ঠিকানা (বাসা/হোল্ডিং, রোড, এলাকা, জেলা)"></textarea>
+  <div class="payBlock" id="payBlock1"></div>
   <div id="formHint"></div>
   <button id="orderBtn">
     <svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.64-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.89 1.22 3.09.15.2 2.1 3.2 5.1 4.49.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35zM12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.9-9.88a9.83 9.83 0 0 1 9.88 9.89c0 5.45-4.44 9.88-9.89 9.88zm8.42-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.47-8.41z"/></svg>
@@ -626,6 +713,8 @@
     <button class="panelClose" data-close="profilePanel">✕</button>
     <h3 id="pfTitle">Profile</h3>
     <img id="pfAvatar" alt="" style="display:none;width:74px;height:74px;border-radius:50%;object-fit:cover;margin-top:10px;border:3px solid #4ade80">
+    <div><button class="abtn ghost" id="pfPhotoBtn" style="margin-top:8px;padding:8px 14px">📷 ছবি বদলান</button>
+    <input type="file" id="pfPhotoFile" accept="image/*" style="display:none"></div>
     <div id="pfName" class="pfName">Guest</div>
     <div id="pfMeta" class="sub"></div>
     <div class="astats" style="grid-template-columns:repeat(2,1fr);margin-top:12px">
@@ -635,6 +724,21 @@
     <h3 style="margin-top:16px;font-size:15px" id="pfHistTitle">Order history</h3>
     <div id="pfOrders" style="max-height:38vh;overflow-y:auto"></div>
     <button class="abtn ghost" id="pfEditAddr" style="width:100%;margin-top:12px">Edit address</button>
+  </div>
+</div>
+
+<div class="panel" id="personPanel">
+  <div class="panelBox" style="max-width:360px">
+    <button class="panelClose" data-close="personPanel">✕</button>
+    <h3 id="ppName">—</h3>
+    <div class="emojiRow" id="ppEmojis">
+      <button data-e="👋">👋</button><button data-e="😀">😀</button><button data-e="❤️">❤️</button><button data-e="👍">👍</button><button data-e="😂">😂</button><button data-e="🎉">🎉</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <input id="ppMsg" type="text" maxlength="80" placeholder="বার্তা লিখুন…" style="flex:1">
+      <button class="abtn" id="ppSend" style="min-height:44px;padding:8px 16px">পাঠান</button>
+    </div>
+    <div class="ahint" id="ppHint"></div>
   </div>
 </div>
 
@@ -696,6 +800,7 @@
       <div><label id="ctMobileLbl">Mobile</label><input id="ctMobile" type="tel"></div>
       <div class="full"><label id="ctAddrLbl">Address</label><input id="ctAddress" type="text"></div>
     </div>
+    <div class="payBlock" id="payBlock2"></div>
     <div class="ahint" id="cartHint"></div>
     <button id="cartCheckout">Order via WhatsApp</button>
   </div>
@@ -756,6 +861,8 @@
           <div class="full"><label>Product photo (PNG transparent = cut-out standee, JPG = packaging box)</label><input id="apPhoto" type="text" placeholder="Photo link (https://…) or upload below"></div>
           <div><label>Upload photo</label><input id="apPhotoFile" type="file" accept="image/*"></div>
           <div><img id="apPhotoPrev" alt="" style="display:none;max-width:110px;max-height:80px;border-radius:10px;border:1px solid #d4dbf2"></div>
+          <div class="full"><label>Gallery photos (multiple — shown in product view, first = main)</label><input id="apPhotosFile" type="file" accept="image/*" multiple></div>
+          <div class="full" id="apPhotosList"></div>
           <div><label><input type="checkbox" id="apEnabled" checked style="width:auto"> Enabled (visible in shop)</label></div>
         </div>
         <div class="ahint" id="apHint"></div>
@@ -795,6 +902,13 @@
           <div><label>লাইভ মানুষ দেখাও (Live people)</label><input id="setLivePeople" type="checkbox"></div>
           <div><label>Realtime Database URL (optional)</label><input id="setRtdbUrl" type="text" placeholder="https://…firebaseio.com"></div>
           <div><label>Gemini API key (AI chat, optional)</label><input id="setGeminiKey" type="password"></div>
+          <div><label>User APK download link (optional — empty = PWA install)</label><input id="setApkUrl" type="text" placeholder="https://…/ks-trig-shop.apk"></div>
+          <div><label>Admin APK download link (optional — empty = PWA install)</label><input id="setAdminApkUrl" type="text" placeholder="https://…/ks-trig-admin.apk"></div>
+          <div><label><input id="setPayOn" type="checkbox"> Online payment ON (OFF = Cash on Delivery only)</label></div>
+          <div><label>bKash number (manual payment)</label><input id="setPayBkash" type="text" placeholder="01XXXXXXXXX"></div>
+          <div><label>Nagad number (manual payment)</label><input id="setPayNagad" type="text" placeholder="01XXXXXXXXX"></div>
+          <div><label>Payment gateway name (SSLCommerz / aamarPay, optional)</label><input id="setPayGateway" type="text" placeholder="SSLCommerz"></div>
+          <div><label>Gateway store ID / API key (optional)</label><input id="setPayGatewayKey" type="password"></div>
           <div class="full"><label>AI assistant instructions</label><textarea id="setAiInstructions" style="min-height:80px"></textarea></div>
         </div>
         <div class="aok" id="setOk"></div>
@@ -840,6 +954,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /* ============================================================
    PRODUCTS — edit this list to change the shop.
@@ -943,6 +1058,13 @@ const DEFAULT_SETTINGS = {
   pin: '2026',
   livePeople: true,
   rtdbUrl: '',
+  apkUrl: '',
+  adminApkUrl: '',
+  payOn: false,
+  payBkash: '',
+  payNagad: '',
+  payGateway: '',
+  payGatewayKey: '',
   geminiKey: '',
   aiInstructions: 'You are the KS TRIG SHOP customer-service assistant. Reply in the customer\'s own language and style (Bengali, English, Banglish or mixed). Be polite, short and clear, Bangladeshi support tone. Only use the product prices given; never invent price, stock, discount or delivery charge. If unsure, direct the customer to WhatsApp 01704081819. Never ask for PIN, OTP or password. Never force a purchase.',
   tvSlides: [
@@ -1000,8 +1122,12 @@ let WA_NUMBER = SETTINGS.waNumber || '8801704081819';
    SCENE SETUP
    ============================================================ */
 const container = document.getElementById('scene');
+const IS_MOBILE = window.innerWidth < 820 || 'ontouchstart' in window;
+const PR_STEPS = [0.7, 0.85, 1.0, 1.25, 1.5, 1.75];
+const PR_CAP = IS_MOBILE ? 1.5 : 1.75;
+let prIndex = IS_MOBILE ? 3 : 5; /* start: mobile 1.25, desktop 1.75 */
 const renderer = new THREE.WebGLRenderer({ antialias:true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, PR_STEPS[prIndex]));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1087,15 +1213,19 @@ function extrude(shape, depth, bevel){
   g.translate(0, 0, -depth/2);
   return g;
 }
+const _matCache = {};
 function mat(color, rough, metal){
-  return new THREE.MeshStandardMaterial({ color:color, roughness:(rough===undefined?0.65:rough), metalness:(metal===undefined?0.0:metal), envMapIntensity:0.55 });
+  const r = (rough===undefined?0.65:rough), m = (metal===undefined?0.0:metal);
+  const k = color + '|' + r + '|' + m;
+  if (!_matCache[k]) _matCache[k] = new THREE.MeshStandardMaterial({ color:color, roughness:r, metalness:m, envMapIntensity:0.55 });
+  return _matCache[k];
 }
 function shadowed(mesh){ mesh.castShadow = true; mesh.receiveShadow = true; return mesh; }
 function canvasTex(w, h, draw){
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c);
-  t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = IS_MOBILE ? 2 : 4; t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 
@@ -1264,6 +1394,15 @@ zoneLabel('Bags', -5.7, 3.15, -1.5);
 /* ---- Realistic wall light switch (near entrance, front wall) ---- */
 let switchRocker = null, switchDot = null;
 const switchPickables = [];
+/* Invisible fat hitbox so tiny wall switches are tappable on a phone. */
+function addSwitchHitbox(g, pid, arr){
+  const hb = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.38),
+    new THREE.MeshBasicMaterial({ transparent:true, opacity:0, depthWrite:false, colorWrite:false }));
+  hb.position.z = 0.03;
+  hb.userData.pid = pid;
+  g.add(hb);
+  arr.push(hb);
+}
 (function lightSwitch(){
   const g = new THREE.Group();
   const plateMat = new THREE.MeshStandardMaterial({ color:0xf4f4f6, roughness:0.35, envMapIntensity:0.6 });
@@ -1295,9 +1434,11 @@ const switchPickables = [];
     new THREE.MeshBasicMaterial({ map:lblTex, transparent:true }));
   lbl.position.set(0, -0.062, 0.011);
   g.add(lbl);
-  g.position.set(-6.8, 1.35, ROOM.d/2 - 0.015);
-  g.rotation.y = Math.PI;
+  g.position.set(-8.15, 1.45, 2.42);
+  g.rotation.y = 0;
+  g.scale.setScalar(1.7);
   g.traverse(o=>{ if (o.isMesh){ o.userData.pid = 'lightswitch'; switchPickables.push(o); } });
+  addSwitchHitbox(g, 'lightswitch', switchPickables);
   scene.add(g);
 })();
 
@@ -1327,9 +1468,11 @@ let langRocker = null;
     new THREE.MeshBasicMaterial({ map:lblTex, transparent:true }));
   lbl.position.set(0, -0.062, 0.011);
   g.add(lbl);
-  g.position.set(-7.15, 1.35, ROOM.d/2 - 0.015);
-  g.rotation.y = Math.PI;
+  g.position.set(-7.6, 1.45, 2.42);
+  g.rotation.y = 0;
+  g.scale.setScalar(1.7);
   g.traverse(o=>{ if (o.isMesh){ o.userData.pid = 'langswitch'; switchPickables.push(o); } });
+  addSwitchHitbox(g, 'langswitch', switchPickables);
   scene.add(g);
 })();
 
@@ -1609,7 +1752,7 @@ function applyColorToGroup(root, p, colorOpt){
   } else if (p.model) {
     tintModel(root, colorOpt.c);
   } else {
-    root.traverse(o=>{ if (o.isMesh && o.userData.main) o.material.color.set(colorOpt.c); });
+    root.traverse(o=>{ if (o.isMesh && o.userData.main){ if (!o.userData.ownMat){ o.material = o.material.clone(); o.userData.ownMat = true; } o.material.color.set(colorOpt.c); } });
   }
 }
 
@@ -1623,10 +1766,28 @@ const blobTex = canvasTex(256, 256, (ctx,w,h)=>{
   g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
 });
+const _blobList = [];
 function addBlob(x, y, z, sx, sz, op){
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(sx, sz),
-    new THREE.MeshBasicMaterial({ map:blobTex, transparent:true, opacity:(op===undefined?0.5:op), depthWrite:false }));
-  m.rotation.x = -Math.PI/2; m.position.set(x, y, z); m.renderOrder = 1;
+  _blobList.push({ x, y, z, sx, sz, op:(op===undefined?0.5:op) });
+}
+/* All contact-shadow blobs merged into ONE draw call (opacity baked
+   into RGBA vertex colours). Built once after all builders run. */
+function buildBlobs(){
+  if (!_blobList.length) return;
+  const geos = _blobList.map(b=>{
+    const g = new THREE.PlaneGeometry(b.sx, b.sz);
+    g.rotateX(-Math.PI/2);
+    g.translate(b.x, b.y, b.z);
+    const n = g.attributes.position.count;
+    const cols = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++){ cols[i*4] = 1; cols[i*4+1] = 1; cols[i*4+2] = 1; cols[i*4+3] = b.op; }
+    g.setAttribute('color', new THREE.BufferAttribute(cols, 4));
+    return g;
+  });
+  const merged = mergeGeometries(geos, false);
+  geos.forEach(g=>g.dispose());
+  const m = new THREE.Mesh(merged, new THREE.MeshBasicMaterial({ map:blobTex, transparent:true, depthWrite:false, vertexColors:true }));
+  m.renderOrder = 1;
   scene.add(m);
 }
 
@@ -1644,7 +1805,7 @@ function registerProduct(p, grp){
 }
 
 function placeProcedural(p, x, y, z, ry, scale){
-  const grp = BUILDERS[p.type](new THREE.Color(p.colors[0].c).getHex());
+  const grp = BUILDERS[p.type](new THREE.Color(p.colors[0].c).getHex(), p);
   grp.position.set(x, y, z);
   grp.rotation.y = ry || 0;
   if (scale) grp.scale.setScalar(scale);
@@ -1870,6 +2031,7 @@ function addCustomers(){
   a.add(nameLabel('কর্মচারী', 'rgba(20,83,45,0.85)'));
   a.position.set(-11, 0, 2.5);
   scene.add(a);
+  registerPerson('staff1', 'কর্মচারী', a);
   customers.push({ g:a, mode:'walk', wp:0, t:0, speed:0.7,
     path:[[-11,2.5],[-7,2.2],[-4.5,0.5],[0,2.5],[2.8,-0.5],[4.5,0.5],[8,2],[10,-2],[8,-3.5],[4.5,0.5],[0,-3],[-4.5,0.5],[-8,-3]] });
   const b = buildPerson(0x14532d, 0x1f2937, 0xd9a077, 0x3a2415);
@@ -1879,6 +2041,7 @@ function addCustomers(){
   bag.position.set(0, -0.78, 0.05);
   b.userData.parts.armLP.add(bag);
   scene.add(b);
+  registerPerson('staff2', 'কর্মচারী', b);
   customers.push({ g:b, mode:'browse', t:0 });
 }
 function stepCustomers(dt, time){
@@ -1913,20 +2076,32 @@ function stepCustomers(dt, time){
 /* ============================================================
    GROCERY BOX BUILDER + NEW ZONES (gadgets / gamer / grocery)
    ============================================================ */
-function buildGroceryBox(colorHex){
+function buildGroceryBox(colorHex, p){
   const g = new THREE.Group();
   const body = mat(colorHex, 0.6);
   const box = shadowed(new THREE.Mesh(extrude(roundedRectShape(0.30, 0.42, 0.015), 0.13, 0.008), body));
   box.userData.main = true; g.add(box);
-  const label = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.26),
-    new THREE.MeshStandardMaterial({ color:0xffffff, roughness:0.5 }));
+  /* Fictional packaging: own-brand label with BIG readable typography */
+  const words = (p && p.name ? p.name : 'KS TRIG').split(' ');
+  const big1 = (words[0] || '').toUpperCase(), big2 = (words[1] || '').toUpperCase();
+  const labelTex = canvasTex(256, 300, (ctx, w, h)=>{
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#111318'; ctx.textAlign = 'center';
+    ctx.font = '800 26px Inter, Arial, sans-serif';
+    ctx.fillText('KS TRIG', w/2, 42);
+    ctx.fillStyle = '#dc2626';
+    ctx.font = '900 54px Inter, Arial, sans-serif';
+    ctx.fillText(big1, w/2, 118);
+    ctx.fillStyle = '#111318';
+    ctx.font = '900 44px Inter, Arial, sans-serif';
+    ctx.fillText(big2, w/2, 172);
+    ctx.fillStyle = '#f5c518'; ctx.fillRect(28, 196, w-56, 14);
+    ctx.fillStyle = '#555b64'; ctx.font = '700 24px Inter, Arial, sans-serif';
+    ctx.fillText(words.slice(2).join(' ') || 'PREMIUM', w/2, 248);
+  });
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.34),
+    new THREE.MeshStandardMaterial({ map:labelTex, roughness:0.5 }));
   label.position.set(0, 0.02, 0.078); g.add(label);
-  const stripe = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.05),
-    new THREE.MeshStandardMaterial({ color:0xf5c518, roughness:0.5 }));
-  stripe.position.set(0, 0.135, 0.079); g.add(stripe);
-  const circle = new THREE.Mesh(new THREE.CircleGeometry(0.055, 20),
-    new THREE.MeshStandardMaterial({ color:0xdc2626, roughness:0.5 }));
-  circle.position.set(0, 0.0, 0.079); g.add(circle);
   g.position.y = 0.21;
   const wrap = new THREE.Group(); wrap.add(g);
   return wrap;
@@ -2037,9 +2212,9 @@ const priceTags = [];
 function makePriceTag(p){
   const tex = canvasTex(384, 144, (ctx,w,h)=>{
     ctx.clearRect(0,0,w,h);
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#ffd21f';
     ctx.beginPath(); ctx.roundRect(4, 4, w-8, h-8, 22); ctx.fill();
-    ctx.strokeStyle = 'rgba(17,19,24,0.18)'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.strokeStyle = 'rgba(17,19,24,0.35)'; ctx.lineWidth = 3; ctx.stroke();
     ctx.fillStyle = '#f06423';
     ctx.beginPath(); ctx.roundRect(4, 4, 14, h-8, 7); ctx.fill();
     ctx.fillStyle = '#555b64';
@@ -2230,8 +2405,11 @@ el.addEventListener('pointermove', e=>{
 });
 el.addEventListener('pointerup', e=>{
   dragging = false;
-  const dt = performance.now() - downTime;
-  if (dragMoved < 7 && dt < 400){
+  /* Phone-friendly tap: only finger movement decides tap vs look-drag.
+     No time limit — on slow phones the up event can arrive >900ms after
+     the down event (long frames), which used to silently swallow taps
+     (products never reached the basket). A steady long-press = tap. */
+  if (dragMoved < 22){
     const now = performance.now();
     const isDouble = (now - lastTapTime) < 350;
     lastTapTime = now;
@@ -2262,6 +2440,7 @@ function handleTap(cx, cy, isDouble){
     if (pid === 'telephone'){ openWhatsAppCall(); return; }
     if (pid === 'robot'){ openChat(); return; }
     if (pid === 'wallsearch'){ wallSearchState = 'focus'; drawWallSearch(); openSearch(); return; }
+    if (pid.startsWith('person:')){ openPersonPanel(pid.slice(7)); return; }
     const p = PRODUCTS.find(q=>q.id===pid);
     if (p){ openCard(p); return; }
   }
@@ -2325,7 +2504,17 @@ function openCard(p){
   document.getElementById('cardZone').textContent = t(p.zone);
   document.getElementById('cardName').textContent = p.name;
   const cp = document.getElementById('cardPhoto');
-  if (p.photo){ cp.src = p.photo; cp.style.display = 'block'; } else cp.style.display = 'none';
+  galSlides = (p.photos && p.photos.length) ? p.photos.slice() : (p.photo ? [p.photo] : []);
+  galIdx = 0;
+  const gal = document.getElementById('cardGallery');
+  if (galSlides.length){
+    gal.style.display = 'block';
+    gal.classList.toggle('multi', galSlides.length > 1);
+    cp.src = galSlides[0];
+    const dots = document.getElementById('galDots');
+    dots.innerHTML = galSlides.map((_, i)=>'<span' + (i === 0 ? ' class="on"' : '') + '></span>').join('');
+    document.getElementById('galCount').textContent = '1 / ' + galSlides.length;
+  } else gal.style.display = 'none';
   document.getElementById('cardDesc').textContent = p.desc || '';
   document.getElementById('cardPrice').textContent = fmt(p.price);
   document.getElementById('cardOld').textContent = (p.old && p.old > p.price) ? fmt(p.old) + '  -' + Math.round((1 - p.price / p.old) * 100) + '%' : '';
@@ -2357,6 +2546,28 @@ function openCard(p){
   card.scrollTop = 0;
 }
 function closeCard(){ card.classList.remove('show'); currentProduct = null; }
+/* Product photo gallery (e-commerce style: arrows + dots + swipe) */
+let galSlides = [], galIdx = 0;
+function galGo(d){
+  if (!galSlides.length) return;
+  galIdx = (galIdx + d + galSlides.length) % galSlides.length;
+  document.getElementById('cardPhoto').src = galSlides[galIdx];
+  document.querySelectorAll('#galDots span').forEach((s, i)=>s.classList.toggle('on', i === galIdx));
+  document.getElementById('galCount').textContent = (galIdx + 1) + ' / ' + galSlides.length;
+}
+document.getElementById('galPrev').addEventListener('click', ()=>galGo(-1));
+document.getElementById('galNext').addEventListener('click', ()=>galGo(1));
+(function(){
+  const gal = document.getElementById('cardGallery');
+  let sx = null;
+  gal.addEventListener('touchstart', e=>{ sx = e.touches[0].clientX; }, { passive:true });
+  gal.addEventListener('touchend', e=>{
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 40) galGo(dx < 0 ? 1 : -1);
+    sx = null;
+  }, { passive:true });
+})();
 function updateQtyUI(){
   document.getElementById('qtyVal').textContent = qty;
   if (currentProduct) document.getElementById('totalVal').textContent = fmt(currentProduct.price * qty);
@@ -2378,14 +2589,16 @@ document.getElementById('orderBtn').addEventListener('click', ()=>{
   if (!ok){ hint.textContent = t('formHint'); return; }
   hint.textContent = '';
   const p = currentProduct;
+  const pay = chosenPay('pay1');
   const msg = 'আসসালামু আলাইকুম, আমি অর্ডার করতে চাই:\n' +
     'পণ্য: ' + p.name + ' (' + currentColor.n + ')\n' +
     'পরিমাণ: ' + qty + 'টি\n' +
     'মোট দাম: ' + fmt(p.price * qty) + '\n' +
+    'পেমেন্ট: ' + pay.method + (pay.trx ? ' (TrxID: ' + pay.trx + ')' : '') + '\n' +
     'নাম: ' + name + '\n' +
     'মোবাইল: ' + mobile + '\n' +
     'ঠিকানা: ' + address;
-  saveOrder({ product:p.name, color:currentColor.n, qty, total:p.price * qty, name, mobile, address });
+  saveOrder({ product:p.name, color:currentColor.n, qty, total:p.price * qty, name, mobile, address, pay:pay.method, trx:pay.trx });
   saveProfile({ name, mobile, address });
   window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg), '_blank');
 });
@@ -2555,6 +2768,8 @@ function applyLang(){
   if (lm && !window.__storeReady) lm.textContent = t('loading');
   if (currentProduct) document.getElementById('cardZone').textContent = t(currentProduct.zone);
   updateLoginUI();
+  if (typeof syncPayUI === 'function') syncPayUI();
+  if (typeof updateEntryHints === 'function') updateEntryHints();
   localStorage.setItem('sakib3d_lang', curLang);
 }
 document.getElementById('langBtn').addEventListener('click', ()=>{
@@ -2565,11 +2780,24 @@ document.getElementById('langBtn').addEventListener('click', ()=>{
 /* ---- Login ---- */
 let currentUser = null;
 try { currentUser = JSON.parse(localStorage.getItem('sakib3d_user') || 'null'); } catch(e){ currentUser = null; }
+if (!currentUser){
+  /* Cookie fallback (survives localStorage clears / partitioned storage) */
+  try {
+    const m = document.cookie.match(/(?:^|;\s*)sakib3d_user=([^;]+)/);
+    if (m) currentUser = JSON.parse(decodeURIComponent(m[1]));
+  } catch(e){ currentUser = null; }
+}
 let fbAuth = null, fbSignOut = null;
 function saveUser(u){
   currentUser = u;
-  if (u) localStorage.setItem('sakib3d_user', JSON.stringify(u));
-  else localStorage.removeItem('sakib3d_user');
+  try {
+    if (u) localStorage.setItem('sakib3d_user', JSON.stringify(u));
+    else localStorage.removeItem('sakib3d_user');
+  } catch(e){}
+  try {
+    if (u) document.cookie = 'sakib3d_user=' + encodeURIComponent(JSON.stringify(u)) + '; max-age=' + (180*24*3600) + '; path=/; SameSite=Lax';
+    else document.cookie = 'sakib3d_user=; max-age=0; path=/; SameSite=Lax';
+  } catch(e){}
   updateLoginUI();
   if (typeof updateProfileBoard === 'function') updateProfileBoard();
 }
@@ -2646,6 +2874,7 @@ document.getElementById('logoutBtn').addEventListener('click', async ()=>{
     window.__fbApp = app;
     fbAuth = authMod.getAuth(app);
     fbSignOut = authMod.signOut;
+    try { await authMod.setPersistence(fbAuth, authMod.browserLocalPersistence); } catch(e){}
     authMod.onAuthStateChanged(fbAuth, user=>{
       if (user){
         const prev = currentUser || {};
@@ -2677,6 +2906,71 @@ const VISITOR_ID = (()=>{ try { let v = sessionStorage.getItem('sakib3d_vid'); i
 const PRESENCE_COLORS = [0x2563eb, 0xdb2777, 0xf59e0b, 0x7c3aed, 0x0e7490, 0xdc2626, 0x059669];
 const myColor = PRESENCE_COLORS[Math.floor(Math.random() * PRESENCE_COLORS.length)];
 function presenceName(){ return (currentUser && currentUser.name) ? currentUser.name.split(' ')[0] : 'অতিথি'; }
+/* --- Person tap panel: emoji + short message (RTDB emotes/messages) --- */
+const personRegistry = {};
+let presenceDb = null, currentPersonId = null;
+const emoteSeen = {}, msgSeen = new Set();
+const activeEmotes = [];
+function registerPerson(id, name, g){
+  personRegistry[id] = { name, g };
+  g.traverse(o=>{ if (o.isMesh){ o.userData.pid = 'person:' + id; pickables.push(o); } });
+}
+function unregisterPerson(id){
+  const p = personRegistry[id];
+  if (p) p.g.traverse(o=>{ const ix = pickables.indexOf(o); if (ix >= 0) pickables.splice(ix, 1); });
+  delete personRegistry[id];
+}
+function floatSprite(group, draw, w, h, life){
+  const tex = canvasTex(w, h, draw);
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true, depthWrite:false }));
+  spr.scale.set(w / 220, h / 220, 1);
+  spr.position.set(group.position.x, 2.2, group.position.z);
+  scene.add(spr);
+  activeEmotes.push({ spr, group, t:0, life });
+}
+function showEmoteSprite(group, emoji){
+  floatSprite(group, (ctx, w, h)=>{ ctx.clearRect(0,0,w,h); ctx.font = '96px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(emoji, w/2, h/2 + 4); }, 128, 128, 3);
+}
+function showBubbleSprite(group, text){
+  const t = String(text).slice(0, 42);
+  floatSprite(group, (ctx, w, h)=>{
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.beginPath(); ctx.roundRect(6, 6, w-12, h-12, 30); ctx.fill();
+    ctx.strokeStyle = '#111318'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#111318'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '700 34px "Hind Siliguri", Inter, Arial, sans-serif';
+    ctx.fillText(t, w/2, h/2 + 2);
+  }, 512, 128, 4);
+}
+function openPersonPanel(id){
+  const p = personRegistry[id];
+  currentPersonId = id;
+  document.getElementById('ppName').textContent = '👤 ' + (p ? p.name : 'অতিথি');
+  document.getElementById('ppHint').textContent = presenceOn ? '' : (curLang === 'bn' ? 'লাইভ মোড বন্ধ — ইমোজি শুধু আপনার স্ক্রিনে দেখাবে' : 'Live mode off — emoji shows only on your screen');
+  document.getElementById('personPanel').classList.add('show');
+}
+document.querySelectorAll('#ppEmojis button').forEach(b=>b.addEventListener('click', ()=>{
+  const e = b.dataset.e, tid = currentPersonId;
+  if (!tid) return;
+  if (presenceOn && presenceDb){
+    presenceDb.mod.set(presenceDb.mod.ref(presenceDb.db, 'emotes/' + tid), { e, from:VISITOR_ID, ts:Date.now() }).catch(()=>{});
+  }
+  const p = personRegistry[tid];
+  if (p) showEmoteSprite(p.g, e);
+}));
+document.getElementById('ppSend').addEventListener('click', ()=>{
+  const inp = document.getElementById('ppMsg');
+  const text = inp.value.trim().slice(0, 80);
+  const tid = currentPersonId;
+  if (!text || !tid) return;
+  if (presenceOn && presenceDb){
+    presenceDb.mod.push(presenceDb.mod.ref(presenceDb.db, 'messages/' + tid), { from:VISITOR_ID, name:presenceName(), text, ts:Date.now() }).catch(()=>{});
+    showToast(curLang === 'bn' ? '💬 বার্তা পাঠানো হয়েছে' : '💬 Message sent');
+  } else {
+    showToast(curLang === 'bn' ? 'লাইভ চ্যাট বন্ধ আছে' : 'Live chat is off');
+  }
+  inp.value = '';
+});
 async function initPresence(){
   if (SETTINGS.livePeople === false) return;
   const url = (SETTINGS.rtdbUrl || '').trim() || FB_CONFIG.databaseURL;
@@ -2686,6 +2980,7 @@ async function initPresence(){
     if (!window.__fbApp) return;
     const dbMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js');
     const db = dbMod.getDatabase(window.__fbApp, url);
+    presenceDb = { db, mod: dbMod };
     const meRef = dbMod.ref(db, 'presence/' + VISITOR_ID);
     presenceRef = meRef;
     dbMod.onDisconnect(meRef).remove();
@@ -2707,22 +3002,60 @@ async function initPresence(){
         const d = all[id];
         if (!d || typeof d.x !== 'number') return;
         if (!presenceAvatars[id]){
-          const g = buildPerson(d.color || 0x2563eb, 0x374151, 0xc68863, 0x1c1c1e);
+          const hsh = String(id).split('').reduce((s, ch)=>s + ch.charCodeAt(0), 0);
+          const SKINS = [0xc68863, 0xd9a077, 0x8d5524, 0xe8b88a, 0xa0663a];
+          const HAIRS = [0x1c1c1e, 0x3a2415, 0x6b4423, 0x111111, 0x8a5a2b];
+          const PANTS = [0x374151, 0x1f2937, 0x5b3a29, 0x2f4858, 0x4a4e69];
+          const g = buildPerson(d.color || 0x2563eb, PANTS[hsh % PANTS.length], SKINS[hsh % SKINS.length], HAIRS[hsh % HAIRS.length]);
           g.add(nameLabel(d.name || 'অতিথি'));
           g.position.set(d.x, 0, d.z);
           scene.add(g);
+          registerPerson(id, d.name || 'অতিথি', g);
           presenceAvatars[id] = { g, tx:d.x, tz:d.z, tyaw:d.yaw || 0, t:0 };
         } else {
           presenceAvatars[id].tx = d.x; presenceAvatars[id].tz = d.z; presenceAvatars[id].tyaw = d.yaw || 0;
+          if (personRegistry[id] && d.name) personRegistry[id].name = d.name;
         }
       });
       Object.keys(presenceAvatars).forEach(id=>{
-        if (!ids.includes(id)){ scene.remove(presenceAvatars[id].g); delete presenceAvatars[id]; }
+        if (!ids.includes(id)){ scene.remove(presenceAvatars[id].g); unregisterPerson(id); delete presenceAvatars[id]; }
+      });
+    });
+    /* Emotes: floating emoji above the target person's head for everyone */
+    dbMod.onValue(dbMod.ref(db, 'emotes'), snap=>{
+      const all = snap.val() || {};
+      Object.entries(all).forEach(([tid, d])=>{
+        if (!d || !d.e || emoteSeen[tid] === d.ts) return;
+        emoteSeen[tid] = d.ts;
+        if (Date.now() - d.ts > 4000) return;
+        if (tid === VISITOR_ID) showToast(d.e + ' ' + (curLang === 'bn' ? 'কেউ আপনাকে ইমোজি পাঠিয়েছে' : 'Someone sent you an emoji'));
+        else { const p = personRegistry[tid]; if (p) showEmoteSprite(p.g, d.e); }
+      });
+    });
+    /* Messages to me: toast + bubble above the sender */
+    dbMod.onValue(dbMod.ref(db, 'messages/' + VISITOR_ID), snap=>{
+      const all = snap.val() || {};
+      Object.values(all).forEach(m=>{
+        if (!m || !m.text || msgSeen.has(m.ts)) return;
+        msgSeen.add(m.ts);
+        if (Date.now() - m.ts > 20000) return;
+        showToast('💬 ' + (m.name || '') + ': ' + m.text);
+        const p = personRegistry[m.from];
+        if (p) showBubbleSprite(p.g, m.text);
       });
     });
   } catch(e){ presenceOn = false; /* RTDB unavailable: shop runs as before */ }
 }
 function stepPresence(dt){
+  for (let i = activeEmotes.length - 1; i >= 0; i--){
+    const e = activeEmotes[i];
+    e.t += dt;
+    e.spr.position.x = e.group.position.x;
+    e.spr.position.z = e.group.position.z;
+    e.spr.position.y = 2.2 + e.t * 0.22;
+    e.spr.material.opacity = e.t > e.life - 0.7 ? Math.max(0, (e.life - e.t) / 0.7) : 1;
+    if (e.t >= e.life){ scene.remove(e.spr); e.spr.material.map.dispose(); e.spr.material.dispose(); activeEmotes.splice(i, 1); }
+  }
   Object.values(presenceAvatars).forEach(a=>{
     const dx = a.tx - a.g.position.x, dz = a.tz - a.g.position.z;
     const dist = Math.hypot(dx, dz);
@@ -2798,7 +3131,8 @@ function renderProfile(){
   const name = (PROFILE && PROFILE.name) || (currentUser && currentUser.name) || (curLang === 'bn' ? 'অতিথি' : 'Guest');
   document.getElementById('pfName').textContent = name;
   const av = document.getElementById('pfAvatar');
-  if (currentUser && currentUser.photo){ av.src = currentUser.photo; av.style.display = 'block'; }
+  const photo = (PROFILE && PROFILE.photo) || (currentUser && currentUser.photo) || '';
+  if (photo){ av.src = photo; av.style.display = 'block'; }
   else av.style.display = 'none';
   const meta = [];
   if (PROFILE && PROFILE.mobile) meta.push(PROFILE.mobile);
@@ -2807,11 +3141,66 @@ function renderProfile(){
   const orders = myOrders();
   document.getElementById('pfOrderCount').textContent = orders.length;
   document.getElementById('pfOrderTotal').textContent = fmt(orders.reduce((a,o)=>a + (o.total || 0), 0));
+  const bn = curLang === 'bn';
   const box = document.getElementById('pfOrders');
-  box.innerHTML = orders.length ? orders.slice(0, 30).map(o=>
-    '<div class="orderRow"><b>' + o.product + '</b> × ' + o.qty + ' — ' + fmt(o.total || 0) + '<br><span style="color:#8a90a0">' + (o.date ? new Date(o.date).toLocaleDateString() : '') + '</span></div>'
-  ).join('') : '<div class="emptyMsg">' + (curLang === 'bn' ? 'এখনো কোনো অর্ডার নেই' : 'No orders yet') + '</div>';
+  box.innerHTML = orders.length ? orders.slice(0, 30).map(o=>{
+    const acc = o.status === 'accepted';
+    const badge = acc ? '<span style="color:#16a34a;font-weight:700">✓ ' + (bn ? 'গৃহীত' : 'Accepted') + '</span>' : '<span style="color:#d97706;font-weight:700">⏳ ' + (bn ? 'অপেক্ষমাণ' : 'Pending') + '</span>';
+    let h = '<div class="orderRow" data-oid="' + o.id + '"><b>' + o.product + '</b> × ' + o.qty + ' — ' + fmt(o.total || 0) + ' · ' + badge + '<br><span style="color:#8a90a0">' + (o.date ? new Date(o.date).toLocaleDateString() : '') + (o.pay ? ' · ' + o.pay : '') + '</span>';
+    if (!acc){
+      h += '<div style="margin-top:6px;display:flex;gap:6px"><button class="abtn ghost pfEditBtn" data-oid="' + o.id + '" style="padding:6px 12px;min-height:36px">✏️ ' + (bn ? 'বদলান' : 'Edit') + '</button><button class="abtn ghost pfCancelBtn" data-oid="' + o.id + '" style="padding:6px 12px;min-height:36px">✕ ' + (bn ? 'বাতিল' : 'Cancel') + '</button></div>';
+      h += '<div class="pfEditForm" style="display:none;margin-top:8px"><input type="text" class="pfEdAddr" value="' + (o.address || '').replace(/"/g, '&quot;') + '" placeholder="' + (bn ? 'ঠিকানা' : 'Address') + '" style="width:100%;margin-bottom:6px">';
+      if (o.color && o.color !== '-') h += '<input type="number" class="pfEdQty" value="' + o.qty + '" min="1" max="99" style="width:90px;margin-bottom:6px">';
+      h += '<button class="abtn pfSaveBtn" data-oid="' + o.id + '" style="padding:8px 16px;min-height:40px">💾 ' + (bn ? 'সেভ করুন' : 'Save') + '</button></div>';
+    }
+    return h + '</div>';
+  }).join('') : '<div class="emptyMsg">' + (bn ? 'এখনো কোনো অর্ডার নেই' : 'No orders yet') + '</div>';
+  box.querySelectorAll('.pfEditBtn').forEach(b=>b.addEventListener('click', ()=>{
+    const f = b.closest('.orderRow').querySelector('.pfEditForm');
+    if (f) f.style.display = f.style.display === 'none' ? 'block' : 'none';
+  }));
+  box.querySelectorAll('.pfCancelBtn').forEach(b=>b.addEventListener('click', ()=>{
+    const orders2 = myOrders().filter(x=>x.id !== b.dataset.oid);
+    try { localStorage.setItem('sakib3d_orders', JSON.stringify(orders2)); } catch(e){}
+    renderProfile(); drawOrdersBoard();
+  }));
+  box.querySelectorAll('.pfSaveBtn').forEach(b=>b.addEventListener('click', ()=>{
+    const row = b.closest('.orderRow');
+    const orders2 = myOrders();
+    const o = orders2.find(x=>x.id === b.dataset.oid);
+    if (!o || o.status === 'accepted') return;
+    const addrEl = row.querySelector('.pfEdAddr');
+    if (addrEl && addrEl.value.trim()) o.address = addrEl.value.trim();
+    const qtyEl = row.querySelector('.pfEdQty');
+    if (qtyEl){
+      const nq = Math.max(1, Math.min(99, parseInt(qtyEl.value, 10) || o.qty));
+      const unit = o.qty ? (o.total || 0) / o.qty : 0;
+      o.qty = nq; o.total = Math.round(unit * nq);
+    }
+    try { localStorage.setItem('sakib3d_orders', JSON.stringify(orders2)); } catch(e){}
+    renderProfile(); drawOrdersBoard();
+    showToast(curLang === 'bn' ? '✓ অর্ডার আপডেট হয়েছে' : '✓ Order updated');
+  }));
+  drawOrdersBoard();
 }
+document.getElementById('pfPhotoBtn').addEventListener('click', ()=>document.getElementById('pfPhotoFile').click());
+document.getElementById('pfPhotoFile').addEventListener('change', e=>{
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const img = new Image();
+  img.onload = ()=>{
+    const c = document.createElement('canvas');
+    const sc = Math.min(1, 256 / Math.max(img.width, img.height));
+    c.width = Math.max(1, Math.round(img.width * sc)); c.height = Math.max(1, Math.round(img.height * sc));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const url = c.toDataURL('image/jpeg', 0.85);
+    const p = Object.assign({}, PROFILE || {}, { photo:url });
+    saveProfile(p);
+    renderProfile();
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(f);
+});
 function openProfile(){ renderProfile(); document.getElementById('profilePanel').classList.add('show'); }
 document.getElementById('pfEditAddr').addEventListener('click', ()=>{
   document.getElementById('profilePanel').classList.remove('show');
@@ -2955,7 +3344,32 @@ try { if (localStorage.getItem('sakib3d_mode') === 'normal') setMode('normal'); 
 /* ============================================================
    SETTINGS APPLY + ANNOUNCEMENT
    ============================================================ */
+function payBlockHTML(name){
+  const bn = curLang === 'bn';
+  let h = '<div class="payTitle">' + (bn ? '💳 পেমেন্ট পদ্ধতি' : '💳 Payment method') + '</div>';
+  h += '<label class="payOpt"><input type="radio" name="' + name + '" value="COD" checked> ' + (bn ? 'ক্যাশ অন ডেলিভারি' : 'Cash on Delivery') + '</label>';
+  if (SETTINGS.payBkash) h += '<label class="payOpt"><input type="radio" name="' + name + '" value="bKash"> bKash</label><div class="payNum">' + (bn ? 'নম্বর: ' : 'Number: ') + SETTINGS.payBkash + '</div>';
+  if (SETTINGS.payNagad) h += '<label class="payOpt"><input type="radio" name="' + name + '" value="Nagad"> Nagad</label><div class="payNum">' + (bn ? 'নম্বর: ' : 'Number: ') + SETTINGS.payNagad + '</div>';
+  if (SETTINGS.payGateway) h += '<label class="payOpt"><input type="radio" name="' + name + '" value="' + SETTINGS.payGateway + '"> ' + SETTINGS.payGateway + '</label>';
+  h += '<input type="text" id="' + name + 'Trx" placeholder="' + (bn ? 'TrxID (বিকাশ/নগদে পাঠালে)' : 'TrxID (if paid via bKash/Nagad)') + '">';
+  return h;
+}
+function syncPayUI(){
+  [['payBlock1','pay1'],['payBlock2','pay2']].forEach(([id, name])=>{
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (SETTINGS.payOn === true){ el.innerHTML = payBlockHTML(name); el.classList.add('show'); }
+    else { el.innerHTML = ''; el.classList.remove('show'); }
+  });
+}
+function chosenPay(name){
+  if (SETTINGS.payOn !== true) return { method:'COD', trx:'' };
+  const r = document.querySelector('input[name="' + name + '"]:checked');
+  const trxEl = document.getElementById(name + 'Trx');
+  return { method: r ? r.value : 'COD', trx: trxEl ? trxEl.value.trim() : '' };
+}
 function applySettings(){
+  syncPayUI();
   WA_NUMBER = SETTINGS.waNumber || WA_NUMBER;
   document.querySelectorAll('a[href*="wa.me/"]').forEach(a=>{
     a.href = a.href.replace(/wa\.me\/\d+/, 'wa.me/' + WA_NUMBER);
@@ -3282,6 +3696,9 @@ document.getElementById('cartAddBtn').addEventListener('click', ()=>{
   else cart.push({ key, id:currentProduct.id, name:currentProduct.name, color:currentColor.n, hex:currentColor.c, price:currentProduct.price, qty });
   saveCart();
   flyToBasket(currentProduct);
+  showToast(curLang === 'bn' ? '✓ ঝুড়িতে গেছে! ঝুড়ি দেখতে উপরের 🧺 চাপুন' : '✓ Added to basket! Tap 🧺 above to see it', 3000);
+  const badge = document.getElementById('cartCount');
+  badge.classList.remove('pulse'); void badge.offsetWidth; badge.classList.add('pulse');
   const btn = document.getElementById('cartAddBtn');
   const old = btn.textContent;
   btn.textContent = curLang === 'bn' ? '✓ ঝুড়িতে রাখা হয়েছে!' : '✓ In the basket!';
@@ -3338,9 +3755,10 @@ document.getElementById('cartCheckout').addEventListener('click', ()=>{
   hint.textContent = '';
   let total = 0;
   const lines = cart.map((i, n)=>{ total += i.price * i.qty; return (n+1) + '. ' + i.name + ' (' + i.color + ') × ' + i.qty + ' — ' + fmt(i.price * i.qty); });
+  const pay = chosenPay('pay2');
   const msg = 'আসসালামু আলাইকুম, আমি অর্ডার করতে চাই:\n' + lines.join('\n') +
-    '\nমোট দাম: ' + fmt(total) + '\nনাম: ' + name + '\nমোবাইল: ' + mobile + '\nঠিকানা: ' + address;
-  saveOrder({ product: cart.map(i=>i.name + '×' + i.qty).join(', '), color:'-', qty: cart.reduce((s,i)=>s+i.qty,0), total, name, mobile, address });
+    '\nমোট দাম: ' + fmt(total) + '\nপেমেন্ট: ' + pay.method + (pay.trx ? ' (TrxID: ' + pay.trx + ')' : '') + '\nনাম: ' + name + '\nমোবাইল: ' + mobile + '\nঠিকানা: ' + address;
+  saveOrder({ product: cart.map(i=>i.name + '×' + i.qty).join(', '), color:'-', qty: cart.reduce((s,i)=>s+i.qty,0), total, name, mobile, address, pay:pay.method, trx:pay.trx });
   window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg), '_blank');
 });
 
@@ -3461,7 +3879,7 @@ const SET_FIELD_PERM = {
   setAdVidDec16:'tv', setAdVidNewYear:'tv', setAdVidWinter:'tv', setTvSlides:'tv',
   setShopName:'settings', setWa:'settings', setAnnounce:'settings', setRoom1Name:'settings',
   setRoom2Name:'settings', setRoom3Name:'settings', setLightsDefault:'settings', setThemeDefault:'settings',
-  setPin:'settings', setLivePeople:'settings', setRtdbUrl:'settings', setGeminiKey:'settings', setAiInstructions:'settings'
+  setPin:'settings', setLivePeople:'settings', setRtdbUrl:'settings', setGeminiKey:'settings', setAiInstructions:'settings', setApkUrl:'settings', setAdminApkUrl:'settings', setPayOn:'settings', setPayBkash:'settings', setPayNagad:'settings', setPayGateway:'settings', setPayGatewayKey:'settings'
 };
 function applyPerms(){
   if (!adminUser) return;
@@ -3676,6 +4094,44 @@ function refreshSlotOptions(zone, currentId, currentSlot){
 document.getElementById('apZone').addEventListener('change', e=>{
   refreshSlotOptions(e.target.value, document.getElementById('apId').value || null, 0);
 });
+/* Multi-photo gallery (Admin): apPhotos holds dataURLs/links for the form */
+let apPhotos = [];
+function renderApPhotos(){
+  const box = document.getElementById('apPhotosList');
+  box.innerHTML = '';
+  apPhotos.forEach((src, i)=>{
+    const d = document.createElement('span');
+    d.className = 'apThumb';
+    const img = document.createElement('img'); img.src = src; d.appendChild(img);
+    const mk = (cls, txt, fn)=>{ const b = document.createElement('button'); b.type = 'button'; b.className = 'tb ' + cls; b.textContent = txt; b.addEventListener('click', fn); d.appendChild(b); };
+    mk('tl', '‹', ()=>{ if (i > 0){ [apPhotos[i-1], apPhotos[i]] = [apPhotos[i], apPhotos[i-1]]; renderApPhotos(); } });
+    mk('tr', '›', ()=>{ if (i < apPhotos.length - 1){ [apPhotos[i+1], apPhotos[i]] = [apPhotos[i], apPhotos[i+1]]; renderApPhotos(); } });
+    mk('tx', '✕', ()=>{ apPhotos.splice(i, 1); renderApPhotos(); });
+    box.appendChild(d);
+  });
+}
+document.getElementById('apPhotosFile').addEventListener('change', e=>{
+  const files = Array.from(e.target.files || []).slice(0, 6 - apPhotos.length);
+  files.forEach(f=>{
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const max = 512;
+        const s = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const isPng = /png/i.test(f.type) || /\.png$/i.test(f.name);
+        apPhotos.push(c.toDataURL(isPng ? 'image/png' : 'image/jpeg', 0.85));
+        renderApPhotos();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  });
+  e.target.value = '';
+});
 function fillProductForm(p){
   document.getElementById('apId').value = p.id;
   document.getElementById('apName').value = p.name;
@@ -3691,12 +4147,15 @@ function fillProductForm(p){
   const prev = document.getElementById('apPhotoPrev');
   if (p.photo){ prev.src = p.photo; prev.style.display = 'block'; prev.dataset.keep = p.photo; }
   else { prev.style.display = 'none'; prev.dataset.keep = ''; }
+  apPhotos = (p.photos && p.photos.length) ? p.photos.slice() : (p.photo ? [p.photo] : []);
+  renderApPhotos();
   document.getElementById('apEnabled').checked = p.enabled !== false;
   document.getElementById('apFormTitle').textContent = 'Edit: ' + p.name;
 }
 function clearProductForm(){
   ['apId','apName','apPrice','apOld','apColors','apDesc','apPhoto'].forEach(id=>document.getElementById(id).value = '');
   const prev = document.getElementById('apPhotoPrev'); prev.style.display = 'none'; prev.dataset.keep = '';
+  apPhotos = []; renderApPhotos();
   document.getElementById('apEnabled').checked = true;
   refreshSlotOptions(document.getElementById('apZone').value, null, 0);
   document.getElementById('apFormTitle').textContent = 'Add / Edit product';
@@ -3750,7 +4209,8 @@ document.getElementById('apSave').addEventListener('click', ()=>{
     model: document.getElementById('apModel').value || undefined,
     colors,
     desc: document.getElementById('apDesc').value.trim(),
-    photo: document.getElementById('apPhoto').value.trim() || document.getElementById('apPhotoPrev').dataset.keep || undefined,
+    photo: apPhotos[0] || document.getElementById('apPhoto').value.trim() || document.getElementById('apPhotoPrev').dataset.keep || undefined,
+    photos: apPhotos.length ? apPhotos.slice() : undefined,
     enabled: document.getElementById('apEnabled').checked,
     slot: parseInt(document.getElementById('apSlot').value, 10) || 0
   };
@@ -3838,6 +4298,13 @@ function fillSettingsForm(){
   document.getElementById('setLivePeople').checked = SETTINGS.livePeople !== false;
   document.getElementById('setRtdbUrl').value = SETTINGS.rtdbUrl || '';
   document.getElementById('setGeminiKey').value = SETTINGS.geminiKey || '';
+  document.getElementById('setApkUrl').value = SETTINGS.apkUrl || '';
+  document.getElementById('setAdminApkUrl').value = SETTINGS.adminApkUrl || '';
+  document.getElementById('setPayOn').checked = SETTINGS.payOn === true;
+  document.getElementById('setPayBkash').value = SETTINGS.payBkash || '';
+  document.getElementById('setPayNagad').value = SETTINGS.payNagad || '';
+  document.getElementById('setPayGateway').value = SETTINGS.payGateway || '';
+  document.getElementById('setPayGatewayKey').value = SETTINGS.payGatewayKey || '';
   document.getElementById('setAiInstructions').value = SETTINGS.aiInstructions || '';
 }
 document.getElementById('setSave').addEventListener('click', ()=>{
@@ -3853,6 +4320,13 @@ document.getElementById('setSave').addEventListener('click', ()=>{
     SETTINGS.livePeople = document.getElementById('setLivePeople').checked;
     SETTINGS.rtdbUrl = document.getElementById('setRtdbUrl').value.trim();
     SETTINGS.geminiKey = document.getElementById('setGeminiKey').value.trim();
+    SETTINGS.apkUrl = document.getElementById('setApkUrl').value.trim();
+    SETTINGS.adminApkUrl = document.getElementById('setAdminApkUrl').value.trim();
+    SETTINGS.payOn = document.getElementById('setPayOn').checked;
+    SETTINGS.payBkash = document.getElementById('setPayBkash').value.trim();
+    SETTINGS.payNagad = document.getElementById('setPayNagad').value.trim();
+    SETTINGS.payGateway = document.getElementById('setPayGateway').value.trim();
+    SETTINGS.payGatewayKey = document.getElementById('setPayGatewayKey').value.trim();
     SETTINGS.aiInstructions = document.getElementById('setAiInstructions').value.trim();
     const newPin = document.getElementById('setPin').value.trim();
     if (newPin && adminUser){
@@ -4202,7 +4676,7 @@ function buildRoomSigns(){
 /* ============================================================
    3D SHOPPING BASKET (ঝুড়ি) — follows player, fills with items
    ============================================================ */
-let basketGroup = null, basketItemsGroup = null;
+let basketGroup = null, basketItemsGroup = null, basketAnchor = null;
 const flyAnims = [];
 function buildBasket(){
   const g = new THREE.Group();
@@ -4242,8 +4716,11 @@ function buildBasket(){
   g.position.set(0.36, -0.42, -0.74);
   g.rotation.x = 0.28;
   g.rotation.y = -0.15;
-  camera.add(g);
-  scene.add(camera);
+  /* Basket anchor follows position + YAW only (never pitch) so looking
+     up/down does not raise or lower the basket — it stays held low. */
+  basketAnchor = new THREE.Group();
+  basketAnchor.add(g);
+  scene.add(basketAnchor);
   basketGroup = g;
   layoutBasket();
   refreshBasketVisual();
@@ -4368,6 +4845,7 @@ function initAudio(){
   coopEl.play().catch(()=>{});
   try {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
     musicGain = audioCtx.createGain(); musicGain.gain.value = 0.12; musicGain.connect(audioCtx.destination);
     adGain = audioCtx.createGain(); adGain.gain.value = 0.9; adGain.connect(audioCtx.destination);
     coopGain = audioCtx.createGain(); coopGain.gain.value = 0; coopGain.connect(audioCtx.destination);
@@ -4545,9 +5023,11 @@ let themeRocker = null;
     new THREE.MeshBasicMaterial({ map:lblTex, transparent:true }));
   lbl.position.set(0, -0.062, 0.011);
   g.add(lbl);
-  g.position.set(-7.5, 1.35, ROOM.d/2 - 0.015);
-  g.rotation.y = Math.PI;
+  g.position.set(-7.05, 1.45, 2.42);
+  g.rotation.y = 0;
+  g.scale.setScalar(1.7);
   g.traverse(o=>{ if (o.isMesh){ o.userData.pid = 'themeswitch'; if (typeof pickables !== 'undefined') pickables.push(o); else switchPickables.push(o); } });
+  addSwitchHitbox(g, 'themeswitch', (typeof pickables !== 'undefined') ? pickables : switchPickables);
   scene.add(g);
 })();
 
@@ -4753,6 +5233,23 @@ function buildProfileCorner(){
   profBoardDraw = (ctx, w, h)=>{
     ctx.fillStyle = '#0f2a1d'; ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 8; ctx.strokeRect(8, 8, w-16, h-16);
+    const photo = (PROFILE && PROFILE.photo) || (currentUser && currentUser.photo) || '';
+    if (photo){
+      if (!profBoardDraw._img || profBoardDraw._src !== photo){
+        profBoardDraw._src = photo;
+        const im = new Image();
+        im.onload = ()=>{ profBoardDraw._img = im; updateProfileBoard(); };
+        im.src = photo;
+      }
+      if (profBoardDraw._img){
+        ctx.save();
+        ctx.beginPath(); ctx.arc(72, h/2, 52, 0, Math.PI*2); ctx.clip();
+        ctx.drawImage(profBoardDraw._img, 20, h/2 - 52, 104, 104);
+        ctx.restore();
+        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(72, h/2, 52, 0, Math.PI*2); ctx.stroke();
+      }
+    }
     ctx.textAlign = 'center';
     ctx.fillStyle = '#4ade80';
     ctx.font = '700 38px "Hind Siliguri", Inter, Arial, sans-serif';
@@ -4776,7 +5273,7 @@ function buildProfileCorner(){
   });
   const board = shadowed(new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.68, 0.05), mat(0x111827, 0.5)));
   board.position.set(0, 1.55, -0.15); board.rotation.x = -0.12; g.add(board);
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.32, 0.63), new THREE.MeshBasicMaterial({ map:profBoardTex }));
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.32, 0.63), new THREE.MeshBasicMaterial({ map:profBoardTex, side:THREE.DoubleSide }));
   face.position.set(0, 1.55, -0.12); face.rotation.x = -0.12; g.add(face);
   face.userData.pid = 'profileboard';
   pickables.push(face);
@@ -4786,7 +5283,7 @@ function buildProfileCorner(){
   addBlob(5.1, 0.006, 4.5, 1.8, 1.0, 0.4);
 }
 const gates = [];
-function buildGate(x, z, ry, label, color, kind){
+function buildGate(x, z, ry, label, color, kind, r){
   const g = new THREE.Group();
   const postM = mat(0x1f2937, 0.45, 0.3);
   [-0.85, 0.85].forEach(px=>{
@@ -4809,12 +5306,122 @@ function buildGate(x, z, ry, label, color, kind){
   g.position.set(x, 0, z);
   g.rotation.y = ry;
   scene.add(g);
-  gates.push({ pos:new THREE.Vector3(x, 1.2, z), kind, glowMat, cool:0 });
+  gates.push({ pos:new THREE.Vector3(x, 1.2, z), kind, glowMat, cool:0, r: r || 1.6 });
 }
 function buildGates(){
   buildGate(-9.5, 2.4, 0, 'লগইন গেট · LOGIN', 0x22c55e, 'login');
-  buildGate(12.7, -4.4, -Math.PI/2, 'লগআউট গেট · LOGOUT', 0xef4444, 'logout');
+  buildGate(13.05, -5.25, -Math.PI/2, 'লগআউট গেট · LOGOUT', 0xef4444, 'logout', 0.75);
+  buildGate(5.15, 5.8, 0, 'লগআউট দরজা · LOGOUT', 0xef4444, 'logout', 0.85);
   buildWallSearch();
+}
+/* Big labelled switch board next to the login gate — visible at entry.
+   The three switches themselves sit on it (light / language / theme). */
+function bigLabel(text, w, h, bg, fg){
+  const tex = canvasTex(512, 128, (ctx, cw, ch)=>{
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(4, 4, cw-8, ch-8, 26); ctx.fill();
+    ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '800 52px "Hind Siliguri", Inter, Arial, sans-serif';
+    ctx.fillText(text, cw/2, ch/2 + 2);
+  });
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map:tex, transparent:true }));
+}
+function buildSwitchBoard(){
+  const g = new THREE.Group();
+  const board = shadowed(new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.05, 0.06), mat(0x1f2937, 0.5, 0.2)));
+  board.position.set(-7.6, 1.5, 2.36); g.add(board);
+  const title = bigLabel('সুইচ বোর্ড', 0.9, 0.22, '#f5a83d', '#3a2403');
+  title.position.set(-7.6, 1.88, 2.4); g.add(title);
+  [['লাইট', -8.15], ['ভাষা', -7.6], ['থিম', -7.05]].forEach(([txt, x])=>{
+    const l = bigLabel(txt, 0.42, 0.13, '#ffffff', '#111318');
+    l.position.set(x, 1.72, 2.4); g.add(l);
+  });
+  scene.add(g);
+  addBlob(-7.6, 0.006, 2.4, 2.2, 0.7, 0.35);
+}
+/* Mini duplicate switches (profile room) — same pids, tap works the same. */
+function buildMiniSwitch(pid, label, x, y, z, ry){
+  const g = new THREE.Group();
+  const plate = shadowed(new THREE.Mesh(extrude(roundedRectShape(0.11, 0.16, 0.02), 0.012, 0.004),
+    new THREE.MeshStandardMaterial({ color:0xf4f4f6, roughness:0.35, envMapIntensity:0.6 })));
+  g.add(plate);
+  const rocker = shadowed(new THREE.Mesh(extrude(roundedRectShape(0.055, 0.095, 0.012), 0.016, 0.004),
+    new THREE.MeshStandardMaterial({ color:0xfff7e0, roughness:0.3, envMapIntensity:0.7 })));
+  rocker.position.z = 0.012; g.add(rocker);
+  const lbl = bigLabel(label, 0.3, 0.1, '#ffffff', '#111318');
+  lbl.position.set(0, 0.16, 0.02); g.add(lbl);
+  g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(1.6);
+  g.traverse(o=>{ if (o.isMesh){ o.userData.pid = pid; pickables.push(o); } });
+  addSwitchHitbox(g, pid, pickables);
+  scene.add(g);
+}
+/* ============================================================
+   PROFILE ROOM — walled nook around the profile corner with a
+   door + sign, orders board, mini switches, logout door inside.
+   ============================================================ */
+let ordersBoardTex = null, ordersBoardDraw = null;
+function drawOrdersBoard(){
+  if (!ordersBoardTex || !ordersBoardDraw) return;
+  const c = ordersBoardTex.image, ctx = c.getContext('2d');
+  ordersBoardDraw(ctx, c.width, c.height);
+  ordersBoardTex.needsUpdate = true;
+}
+function buildProfileRoom(){
+  const wallMatD2 = new THREE.MeshStandardMaterial({ color:0xf7f7f8, roughness:0.95, envMapIntensity:0.25, side:THREE.DoubleSide });
+  themeRefs.wallMats.push(wallMatD2);
+  const mkWall = (w, x, z, ry)=>{
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 2.7), wallMatD2);
+    m.position.set(x, 1.35, z); m.rotation.y = ry; m.receiveShadow = true; scene.add(m); return m;
+  };
+  /* north wall (z=3.4) with door gap x 5.6..6.6 */
+  mkWall(0.75, 5.22, 3.4, 0);
+  mkWall(0.6, 6.9, 3.4, 0);
+  const lintel = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.6), wallMatD2);
+  lintel.position.set(6.1, 2.4, 3.4); scene.add(lintel);
+  /* east wall (x=7.2) */
+  mkWall(2.6, 7.2, 4.7, -Math.PI/2);
+  /* door frame + sign */
+  const frameM = mat(0x1f2937, 0.45, 0.3);
+  [-0.5, 0.5].forEach(dx=>{
+    const post = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.1, 0.1), frameM));
+    post.position.set(6.1 + dx, 1.05, 3.4); scene.add(post);
+  });
+  const beam = shadowed(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.12, 0.1), frameM));
+  beam.position.set(6.1, 2.12, 3.4); scene.add(beam);
+  const sign = bigLabel('প্রোফাইল রুম', 1.15, 0.28, '#0f2a1d', '#4ade80');
+  sign.position.set(6.1, 2.38, 3.36); sign.rotation.y = Math.PI; scene.add(sign);
+  const sign2 = sign.clone(); sign2.position.z = 3.44; sign2.rotation.y = 0; scene.add(sign2);
+  /* colliders for the new walls (door gap stays open) */
+  BLOCKERS.push({ x:[4.85, 5.6], z:[3.3, 3.5] }, { x:[6.6, 7.2], z:[3.3, 3.5] }, { x:[7.1, 7.3], z:[3.4, 6] });
+  /* orders board on east wall */
+  ordersBoardDraw = (ctx, w, h)=>{
+    ctx.fillStyle = '#111827'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#f5a83d'; ctx.lineWidth = 6; ctx.strokeRect(6, 6, w-12, h-12);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffd97a'; ctx.font = '800 40px "Hind Siliguri", Inter, Arial, sans-serif';
+    ctx.fillText('আমার অর্ডার', w/2, 52);
+    const orders = myOrders();
+    ctx.fillStyle = '#ffffff'; ctx.font = '700 30px "Hind Siliguri", Inter, Arial, sans-serif';
+    ctx.fillText('মোট অর্ডার: ' + orders.length + 'টি', w/2, 100);
+    ctx.font = '600 24px "Hind Siliguri", Inter, Arial, sans-serif';
+    ctx.fillStyle = '#cbd5e1';
+    orders.slice(0, 4).forEach((o, i)=>{
+      const st = o.status === 'accepted' ? '✓ গৃহীত' : '⏳ অপেক্ষমাণ';
+      ctx.fillText((o.product || '').slice(0, 22) + ' — ' + st, w/2, 146 + i * 34);
+    });
+    if (!orders.length) ctx.fillText('এখনো কোনো অর্ডার নেই', w/2, 150);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '600 22px "Hind Siliguri", Inter, Arial, sans-serif';
+    ctx.fillText('বিস্তারিত দেখতে প্রোফাইল বোর্ডে ক্লিক করুন', w/2, h - 24);
+  };
+  ordersBoardTex = canvasTex(560, 320, ordersBoardDraw);
+  const ob = shadowed(new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.86, 0.05), mat(0x111827, 0.5)));
+  ob.position.set(7.14, 1.55, 4.2); ob.rotation.y = -Math.PI/2; scene.add(ob);
+  const obFace = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 0.8), new THREE.MeshBasicMaterial({ map:ordersBoardTex, side:THREE.DoubleSide }));
+  obFace.position.set(7.11, 1.55, 4.2); obFace.rotation.y = -Math.PI/2; scene.add(obFace);
+  obFace.userData.pid = 'profileboard'; pickables.push(obFace);
+  /* mini switches inside the room (east wall, clear of the logout corner) */
+  buildMiniSwitch('lightswitch', 'লাইট', 7.12, 1.45, 4.95, -Math.PI/2);
+  buildMiniSwitch('langswitch', 'ভাষা', 7.12, 1.45, 5.3, -Math.PI/2);
+  buildMiniSwitch('themeswitch', 'থিম', 7.12, 1.45, 5.65, -Math.PI/2);
 }
 let wallSearchTex = null, wallSearchTexCtx = null, wallSearchState = 'idle', wallSearchText = '';
 function drawWallSearch(){
@@ -4937,25 +5544,51 @@ function submitWallSearch(q){
     else { wallSearchState = 'tryagain'; drawWallSearch(); setTimeout(()=>{ wallSearchState = 'idle'; drawWallSearch(); }, 2500); }
   }, 500);
 }
+let toastTimer = null;
+function showToast(msg, ms){
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), ms || 2600);
+}
+let prevPX = null, prevPZ = null;
+function segNearPoint(x1, z1, x2, z2, gx, gz, r){
+  const dx = x2 - x1, dz = z2 - z1, L2 = dx*dx + dz*dz;
+  let tt = L2 ? ((gx - x1) * dx + (gz - z1) * dz) / L2 : 0;
+  tt = Math.max(0, Math.min(1, tt));
+  return Math.hypot(gx - (x1 + tt * dx), gz - (z1 + tt * dz)) < r;
+}
 function stepGates(t, dt){
+  const px = player.pos.x, pz = player.pos.z;
   gates.forEach(gt=>{
     gt.flash = Math.max(0, (gt.flash || 0) - dt * 1.4);
     gt.glowMat.emissiveIntensity = 0.55 + Math.sin(t * 2.2) * 0.3 + gt.flash * 2.2;
     if (gt.cool > 0){ gt.cool -= dt; return; }
-    const d = player.pos.distanceTo(gt.pos);
-    if (d < 1.25){
+    /* XZ-plane trigger (ignore eye height) + segment crossing so a fast
+       walk or low-FPS frame can never jump over the gate zone. */
+    const R = gt.r || 1.6;
+    const near = Math.hypot(px - gt.pos.x, pz - gt.pos.z) < R ||
+      (prevPX !== null && segNearPoint(prevPX, prevPZ, px, pz, gt.pos.x, gt.pos.z, R));
+    if (near){
       gt.cool = 5;
       gt.flash = 1;
-      if (gt.kind === 'login' && !currentUser){
-        document.getElementById('loginModal').classList.add('show');
-        syncBulb();
+      if (gt.kind === 'login'){
+        if (!currentUser){
+          player.vel.set(0, 0, 0);
+          document.getElementById('loginModal').classList.add('show');
+          syncBulb();
+        } else {
+          showToast((curLang === 'bn' ? '✓ আপনি লগইন করা আছেন' : '✓ You are logged in') + (currentUser.name ? ' — ' + currentUser.name : ''));
+        }
       } else if (gt.kind === 'logout' && currentUser){
         document.getElementById('logoutBtn').click();
-        const hint = document.getElementById('hint');
-        if (hint){ hint.classList.remove('hide'); hint.textContent = curLang === 'bn' ? '👋 লগআউট হয়েছে — আবার আসবেন!' : '👋 Logged out — see you again!'; }
+        showToast(curLang === 'bn' ? '👋 লগআউট হয়েছে — আবার আসবেন!' : '👋 Logged out — see you again!');
       }
     }
   });
+  prevPX = px; prevPZ = pz;
 }
 
 /* ============================================================
@@ -4985,8 +5618,8 @@ function buildTelephone(){
     ctx.font = '700 30px Inter, Arial, sans-serif';
     ctx.fillText('01704-081819', w/2, h/2 + 38);
   });
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.29), new THREE.MeshBasicMaterial({ map:signTex }));
-  sign.position.set(0, 1.45, 0.1); g.add(sign);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.29), new THREE.MeshBasicMaterial({ map:signTex, side:THREE.DoubleSide }));
+  sign.position.set(0, 1.45, 0.1); sign.rotation.y = Math.PI; g.add(sign);
   const pole = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.65, 8), mat(0x4b5563, 0.4, 0.6)));
   pole.position.set(0, 1.12, 0.08); g.add(pole);
   base.userData.pid = 'telephone';
@@ -5033,7 +5666,7 @@ function buildRobot(){
     ctx.font = '800 42px "Hind Siliguri", Inter, Arial, sans-serif';
     ctx.fillText('🤖 AI সহকারী — ক্লিক করুন', w/2, h/2);
   });
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.225), new THREE.MeshBasicMaterial({ map:signTex }));
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.225), new THREE.MeshBasicMaterial({ map:signTex, side:THREE.DoubleSide }));
   sign.position.set(0, 1.62, 0.05); g.add(sign);
   body.userData.pid = 'robot';
   head.userData.pid = 'robot';
@@ -5055,15 +5688,41 @@ function stepRobot(t){
    MAIN LOOP + INIT
    ============================================================ */
 const clock = new THREE.Clock();
+/* Dynamic resolution: measure FPS, step pixel-ratio down when the phone
+   struggles, back up when there is headroom. Visuals stay the same —
+   only internal render resolution changes. */
+let fpsAcc = 0, fpsN = 0, fpsAvg = 60;
+function stepPerf(dt){
+  fpsAcc += dt; fpsN++;
+  if (fpsN >= 45){
+    fpsAvg = fpsN / Math.max(0.001, fpsAcc);
+    fpsAcc = 0; fpsN = 0;
+    let ni = prIndex;
+    if (fpsAvg < 28 && prIndex > 0) ni = prIndex - 1;
+    else if (fpsAvg > 55 && prIndex < PR_STEPS.length - 1 && PR_STEPS[prIndex + 1] <= PR_CAP) ni = prIndex + 1;
+    if (ni !== prIndex){
+      prIndex = ni;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, PR_STEPS[prIndex]));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+  }
+}
+let frameNo = 0;
 function animate(){
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
+  if ((frameNo++ % 90) === 0) updateEntryHints();
+  stepPerf(dt);
   stepFly(dt);
   stepMovement(dt);
   camera.position.copy(player.pos);
   camera.position.y += camLift;
   camera.quaternion.setFromEuler(new THREE.Euler(player.pitch, player.yaw, 0, 'YXZ'));
+  if (basketAnchor){
+    basketAnchor.position.copy(camera.position);
+    basketAnchor.rotation.set(0, player.yaw, 0);
+  }
   stepCustomers(dt, t);
   stepDecor(dt, t);
   stepFlyAnims(dt);
@@ -5101,17 +5760,29 @@ window.addEventListener('resize', ()=>{
 
 (async function init(){
   const loadmsg = document.getElementById('loadmsg');
-  if (window.innerWidth < 700){ key.shadow.mapSize.set(1024, 1024); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); }
+  if (window.innerWidth < 700){ key.shadow.mapSize.set(512, 512); renderer.setPixelRatio(Math.min(window.devicePixelRatio, PR_STEPS[prIndex])); }
   spots.forEach(s=>{ s.shadow.mapSize.set(512, 512); s.shadow.bias = -0.0005; s.castShadow = false; });
   const files = [...new Set(PRODUCTS.map(p=>p.model).filter(Boolean))];
   let done = 0;
   const chip = document.getElementById('loadchip');
-  Promise.allSettled(files.map(async f=>{
+  const loadOne = async f=>{
     try { await loadGLB(f); swapLoadedModels(f); } catch(e){ console.warn('Model failed:', f, e); }
     done++;
     if (chip) chip.textContent = t('loadingModels') + ' ' + done + '/' + files.length;
     if (done >= files.length && chip) chip.style.display = 'none';
-  }));
+  };
+  if (IS_MOBILE){
+    /* Progressive: small batches so entry stays instant and the GPU
+       load ramps up gradually on low-end phones. */
+    (async ()=>{
+      for (let i = 0; i < files.length; i += 4){
+        await Promise.allSettled(files.slice(i, i + 4).map(loadOne));
+        await new Promise(r=>setTimeout(r, 60));
+      }
+    })();
+  } else {
+    Promise.allSettled(files.map(loadOne));
+  }
   buildZones();
   buildNewZones();
   buildOfferPoster();
@@ -5126,8 +5797,20 @@ window.addEventListener('resize', ()=>{
   buildHangingBoard();
   buildProfileCorner();
   buildGates();
+  buildSwitchBoard();
+  buildProfileRoom();
   buildTelephone();
   buildRobot();
+  buildBlobs();
+  /* Perf: tiny props don't need to cast shadows (invisible difference,
+     cheaper shadow pass on low-end phones). */
+  scene.traverse(o=>{
+    if (o.isMesh && o.castShadow && o.geometry){
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+      const bs = o.geometry.boundingSphere;
+      if (bs && bs.radius * Math.max(o.scale.x, o.scale.y, o.scale.z) < 0.12) o.castShadow = false;
+    }
+  });
   if (!currentUser){
     const hint = document.getElementById('hint');
     if (hint){ hint.classList.remove('hide'); hint.textContent = curLang === 'bn' ? '👋 সামনে লগইন গেট — হেঁটে গেলেই লগইন হবে' : '👋 Login gate ahead — walk through to log in'; }
@@ -5142,11 +5825,122 @@ window.addEventListener('resize', ()=>{
   applyLighting(0);
   window.__storeReady = true;
   document.getElementById('loader').classList.add('hide');
+  /* One-time basket hint (once per session) so the taking system is obvious */
+  try {
+    if (!sessionStorage.getItem('sakib3d_baskethint')){
+      sessionStorage.setItem('sakib3d_baskethint', '1');
+      setTimeout(()=>showToast(curLang === 'bn' ? '🧺 পণ্যে ট্যাপ করুন → "ঝুড়িতে রাখুন" চাপলেই ঝুড়িতে যাবে' : '🧺 Tap a product → press "Add to Basket"', 4500), 2500);
+    }
+  } catch(e){}
   flyTo(VIEWS.overview, 6.5);
   animate();
 })();
 
-window.__store = { flyTo, VIEWS, openCard, toggleLights, player, PRODUCTS, THREE, scene, camera, renderer, applyTheme, cycleTheme, tvChannels, tvVideoCache, offerPosters, coopAudioLevel, COOP_POS, aiReply, openChat, openWhatsAppCall, pendingSwaps, productGroups, presenceState: ()=>({ on: presenceOn, avatars: Object.keys(presenceAvatars).length }), handleTap, submitWallSearch, wallSearchState: ()=>wallSearchState, stopFly: ()=>{ fly = null; } };
+/* ============================================================
+   PWA: service worker + install banner + rotate hint
+   ============================================================ */
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e=>{
+  e.preventDefault();
+  deferredInstall = e;
+  updateEntryHints();
+});
+window.addEventListener('appinstalled', ()=>{
+  deferredInstall = null;
+  const b = document.getElementById('installBanner');
+  if (b) b.classList.remove('show');
+});
+function isStandaloneApp(){
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+}
+function sessGet(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } }
+function sessSet(k){ try { sessionStorage.setItem(k, '1'); } catch(e){} }
+function updateEntryHints(){
+  const bn = curLang === 'bn';
+  /* --- Install banner (entry, non-blocking) --- */
+  const banner = document.getElementById('installBanner');
+  if (banner){
+    const showBanner = !isStandaloneApp() && !sessGet('sakib3d_appbanner');
+    document.getElementById('installTxt').textContent = bn ? '📱 App ডাউনলোড করুন' : '📱 Download App';
+    document.getElementById('installBtn').textContent = SETTINGS.apkUrl ? 'User APK' : 'User App';
+    document.getElementById('installAdminBtn').textContent = SETTINGS.adminApkUrl ? 'Admin APK' : 'Admin App';
+    banner.classList.toggle('show', !!showBanner);
+  }
+  const steps = document.getElementById('installSteps');
+  if (steps){
+    document.getElementById('isTitle').textContent = bn ? '📱 App ইনস্টল করুন' : '📱 Install the App';
+    document.getElementById('isList').innerHTML = bn
+      ? '<li>Chrome-এর উপরের ডানদিকের <b>⋮</b> মেনুতে ট্যাপ করুন</li><li><b>Install app</b> বা <b>Add to Home screen</b> চাপুন</li><li><b>Install / Add</b> চাপলেই হোম স্ক্রিনে App আসবে</li>'
+      : '<li>Tap the <b>⋮</b> menu at the top-right of Chrome</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b></li><li>Tap <b>Install / Add</b> — the app appears on your home screen</li>';
+    document.getElementById('installStepsClose').textContent = bn ? 'ঠিক আছে' : 'OK';
+  }
+  /* --- Rotate hint (portrait phones, 3D view only) --- */
+  const rh = document.getElementById('rotateHint');
+  if (rh){
+    const portrait = window.innerHeight > window.innerWidth;
+    const phoneLike = document.body.classList.contains('touch') || window.innerWidth < 820;
+    const showRot = portrait && phoneLike && !document.body.classList.contains('normal') && !sessGet('sakib3d_rot8');
+    document.getElementById('rotateTxt').textContent = bn ? 'ভালো ভিউর জন্য মোবাইল বাঁকা করুন' : 'Rotate your phone for a better view';
+    rh.classList.toggle('show', !!showRot);
+  }
+}
+function setManifest(which){
+  const link = document.querySelector('link[rel="manifest"]');
+  if (link) link.setAttribute('href', which === 'admin' ? 'manifest-admin.json' : 'manifest.json');
+}
+async function runInstall(){
+  if (deferredInstall){
+    deferredInstall.prompt();
+    try { await deferredInstall.userChoice; } catch(e){}
+    deferredInstall = null;
+    updateEntryHints();
+    return;
+  }
+  document.getElementById('installSteps').classList.add('show');
+}
+document.getElementById('installBtn').addEventListener('click', ()=>{
+  if (SETTINGS.apkUrl){ window.open(SETTINGS.apkUrl, '_blank'); return; }
+  setManifest('user');
+  runInstall();
+});
+document.getElementById('installAdminBtn').addEventListener('click', ()=>{
+  if (SETTINGS.adminApkUrl){ window.open(SETTINGS.adminApkUrl, '_blank'); return; }
+  /* Admin app installs from the #admin page with the admin manifest. */
+  setManifest('admin');
+  if (location.hash !== '#admin') location.hash = 'admin';
+  runInstall();
+});
+if (location.hash === '#admin') setManifest('admin');
+document.getElementById('fsBtn').addEventListener('click', ()=>{
+  try {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  } catch(e){}
+});
+document.getElementById('installClose').addEventListener('click', ()=>{
+  sessSet('sakib3d_appbanner');
+  document.getElementById('installBanner').classList.remove('show');
+});
+document.getElementById('installStepsClose').addEventListener('click', ()=>{
+  document.getElementById('installSteps').classList.remove('show');
+});
+document.getElementById('installSteps').addEventListener('click', e=>{
+  if (e.target.id === 'installSteps') e.target.classList.remove('show');
+});
+document.getElementById('rotateClose').addEventListener('click', ()=>{
+  sessSet('sakib3d_rot8');
+  document.getElementById('rotateHint').classList.remove('show');
+});
+window.addEventListener('resize', updateEntryHints);
+window.addEventListener('orientationchange', ()=>setTimeout(updateEntryHints, 120));
+updateEntryHints();
+
+window.__store = { flyTo, VIEWS, openCard, toggleLights, player, PRODUCTS, THREE, scene, camera, renderer, applyTheme, cycleTheme, tvChannels, tvVideoCache, offerPosters, coopAudioLevel, COOP_POS, aiReply, openChat, openWhatsAppCall, pendingSwaps, productGroups, gates, showToast, updateEntryHints, isStandaloneApp, perfState: ()=>({ fps:Math.round(fpsAvg), pr:PR_STEPS[prIndex], calls:renderer.info.render.calls, tris:renderer.info.render.triangles }), presenceState: ()=>({ on: presenceOn, avatars: Object.keys(presenceAvatars).length }), personRegistry, openPersonPanel, showEmoteSprite, showBubbleSprite, handleTap, pickAt, submitWallSearch, wallSearchState: ()=>wallSearchState, stopFly: ()=>{ fly = null; }, placePlayer: (x,y,z,yaw,pitch)=>{ player.pos.set(x,y,z); player.yaw=yaw; player.pitch=pitch; player.vel.set(0,0,0); walkTarget=null; fly=null; prevPX=x; prevPZ=z; } };
 </script>
 </body>
 </html>
