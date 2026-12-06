@@ -90,8 +90,6 @@
   #installBanner .ibTxt { font-size:14px; font-weight:700; white-space:nowrap; }
   #installBtn { border:none; cursor:pointer; background:linear-gradient(135deg,#FFD97A,#F5A83D); color:#3a2403; font-family:'Hind Siliguri','Inter',sans-serif; font-size:14px; font-weight:800; padding:9px 16px; border-radius:999px; min-height:40px; white-space:nowrap; }
   #installBtn:active { transform:scale(.96); }
-  #installAdminBtn { border:1px solid rgba(255,255,255,.4); cursor:pointer; background:rgba(255,255,255,.12); color:#fff; font-family:'Hind Siliguri','Inter',sans-serif; font-size:14px; font-weight:800; padding:9px 16px; border-radius:999px; min-height:40px; white-space:nowrap; }
-  #installAdminBtn:active { transform:scale(.96); }
   #fsBtn { backdrop-filter:blur(14px) saturate(1.5); -webkit-backdrop-filter:blur(14px) saturate(1.5); border:1px solid rgba(255,255,255,.65); font-size:16px; }
   #installClose { border:none; cursor:pointer; background:rgba(255,255,255,.14); color:#fff; width:32px; height:32px; border-radius:50%; font-size:15px; line-height:1; flex:none; }
   #installSteps { position:fixed; inset:0; z-index:65; display:none; align-items:center; justify-content:center; background:rgba(17,19,24,.5); backdrop-filter:blur(4px); padding:18px; }
@@ -361,6 +359,7 @@
   #localLoginBtn { min-height:48px; background:var(--lg-primary); color:var(--lg-primary-text); border-radius:14px; box-shadow:0 12px 28px var(--lg-glow); font-weight:800; }
   #logoutBtn { color:var(--lg-muted); }
   #loginHint { color:#fca5a5; }
+  #loginHint.err { background:rgba(220,38,38,.18); border:1px solid rgba(248,113,113,.65); color:#fecaca; padding:9px 11px; border-radius:11px; font-size:13.5px; font-weight:700; line-height:1.45; }
   #loginModal.show #loginBox > * { animation:fadeUp .45s ease both; }
   #loginModal.show #loginBox > *:nth-child(2){ animation-delay:.06s; } #loginModal.show #loginBox > *:nth-child(3){ animation-delay:.12s; }
   #loginModal.show #loginBox > *:nth-child(4){ animation-delay:.18s; } #loginModal.show #loginBox > *:nth-child(5){ animation-delay:.24s; }
@@ -565,7 +564,6 @@
 <div id="installBanner">
   <span class="ibTxt" id="installTxt">📱 App ডাউনলোড করুন</span>
   <button id="installBtn">User App</button>
-  <button id="installAdminBtn">Admin App</button>
   <button id="installClose" aria-label="Close">✕</button>
 </div>
 <div id="installSteps">
@@ -1123,14 +1121,16 @@ let WA_NUMBER = SETTINGS.waNumber || '8801704081819';
    ============================================================ */
 const container = document.getElementById('scene');
 const IS_MOBILE = window.innerWidth < 820 || 'ontouchstart' in window;
-const PR_STEPS = [0.7, 0.85, 1.0, 1.25, 1.5, 1.75];
+const PR_STEPS = [1.0, 1.15, 1.3, 1.5, 1.75]; /* v9: floor 1.0 — never drops into blur */
 const PR_CAP = IS_MOBILE ? 1.5 : 1.75;
-let prIndex = IS_MOBILE ? 3 : 5; /* start: mobile 1.25, desktop 1.75 */
+let prIndex = IS_MOBILE ? 1 : 4; /* start: mobile 1.15, desktop 1.75 */
 const renderer = new THREE.WebGLRenderer({ antialias:true });
+const MAX_ANISO = Math.min(renderer.capabilities.getMaxAnisotropy(), IS_MOBILE ? 8 : 16);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, PR_STEPS[prIndex]));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false; /* v9 perf: shadow pass every 3rd frame (see animate) */
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 container.appendChild(renderer.domElement);
@@ -1222,10 +1222,19 @@ function mat(color, rough, metal){
 }
 function shadowed(mesh){ mesh.castShadow = true; mesh.receiveShadow = true; return mesh; }
 function canvasTex(w, h, draw){
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  draw(c.getContext('2d'), w, h);
+  /* v9 clarity: render every canvas texture at 2x (draw code still uses
+     w/h units) so signs, price tags and labels stay crisp from far.
+     Very large canvases stay 1x to bound GPU memory. */
+  const SS = (w * h > 700000) ? 1 : 2;
+  const c = document.createElement('canvas'); c.width = w * SS; c.height = h * SS;
+  const ctx = c.getContext('2d');
+  if (SS !== 1) ctx.scale(SS, SS);
+  draw(ctx, w, h);
   const t = new THREE.CanvasTexture(c);
-  t.anisotropy = IS_MOBILE ? 2 : 4; t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = MAX_ANISO;
+  t.generateMipmaps = true;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 
@@ -1718,7 +1727,14 @@ async function loadGLB(file){
       variants = await Promise.all([0,1,2].map(i=>gltf.parser.getDependency('material', i)));
     } catch(e){ variants = null; }
   }
-  gltf.scene.traverse(o=>{ if (o.isMesh){ o.castShadow = true; o.receiveShadow = true; } });
+  gltf.scene.traverse(o=>{
+    if (o.isMesh){
+      o.castShadow = true; o.receiveShadow = true;
+      /* v9 clarity: anisotropic filtering on model textures too */
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach(m=>{ if (m && m.map){ m.map.anisotropy = MAX_ANISO; m.map.needsUpdate = true; } });
+    }
+  });
   glbCache[file] = { scene:gltf.scene, variants };
   return glbCache[file];
 }
@@ -2262,7 +2278,7 @@ function addPriceTags(){
 function updatePriceTags(){
   priceTags.forEach(tag=>{
     const d = camera.position.distanceTo(tag.position);
-    const s = THREE.MathUtils.clamp(d * 0.13, 0.85, 2.2);
+    const s = THREE.MathUtils.clamp(d * 0.15, 0.9, 2.8);
     tag.scale.set(tag.userData.baseScale * s, tag.userData.baseScale * 0.375 * s, 1);
   });
 }
@@ -2433,6 +2449,7 @@ function handleTap(cx, cy, isDouble){
     const pid = hit.object.userData.pid;
     if (pid === 'lightswitch'){ toggleLights(); return; }
     if (pid === 'soundbox'){ playAds(); return; }
+    if (pid === 'anthem'){ playAnthem(); return; }
     if (pid === 'langswitch'){ curLang = curLang === 'en' ? 'bn' : 'en'; applyLang(); if (langRocker) langRocker.rotation.x = curLang === 'bn' ? -0.16 : 0.16; return; }
     if (pid === 'themeswitch'){ cycleTheme(); if (themeRocker) themeRocker.rotation.x = themeRocker.rotation.x > 0 ? -0.16 : 0.16; return; }
     if (pid === 'addrboard'){ openIdentity(); return; }
@@ -2649,6 +2666,7 @@ document.getElementById('soundBtn').addEventListener('click', ()=>{
   if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
   if (musicEl){ if (soundOn) musicEl.play().catch(()=>{}); else musicEl.pause(); }
   if (!soundOn && adEl) adEl.pause();
+  if (!soundOn && anthemEl){ anthemEl.pause(); anthemPlaying = false; }
   if (!soundOn) try { speechSynthesis.cancel(); } catch(e){}
 });
 document.getElementById('themeBtn').addEventListener('click', cycleTheme);
@@ -2686,8 +2704,9 @@ setTimeout(()=>movePillInd(document.querySelector('#pillnav button.active')), 60
 /* Centre crosshair product chip */
 let centerProduct = null, frameCount = 0;
 const chip = document.getElementById('chip');
+const _center2 = new THREE.Vector2(0, 0); /* reused — no per-call allocation */
 function updateChip(){
-  raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+  raycaster.setFromCamera(_center2, camera);
   const hits = raycaster.intersectObjects(pickables, false);
   centerProduct = null;
   const meshHits = hits.filter(h=>!h.object.isSprite);
@@ -2840,11 +2859,13 @@ document.getElementById('loginBtn').addEventListener('click', ()=>{
   document.getElementById('loginModal').classList.add('show');
   syncBulb();
 });
+function snoozeLoginGate(){ const g = gates.find(x=>x.kind === 'login'); if (g) g.cool = Math.max(g.cool, 25); }
 document.getElementById('loginClose').addEventListener('click', ()=>{
   document.getElementById('loginModal').classList.remove('show');
+  snoozeLoginGate(); /* closed without logging in — don't nag for 25s */
 });
 document.getElementById('loginModal').addEventListener('click', e=>{
-  if (e.target.id === 'loginModal') e.target.classList.remove('show');
+  if (e.target.id === 'loginModal'){ e.target.classList.remove('show'); snoozeLoginGate(); }
 });
 document.getElementById('localLoginBtn').addEventListener('click', ()=>{
   const name = document.getElementById('liName').value.trim();
@@ -2854,45 +2875,106 @@ document.getElementById('localLoginBtn').addEventListener('click', ()=>{
   const mark = (id, bad)=>{ document.getElementById(id).classList.toggle('err', bad); if (bad) ok = false; };
   mark('liName', !name);
   mark('liMobile', !/^01[3-9]\d{8}$/.test(mobile));
-  if (!ok){ hint.textContent = t('loginHint'); return; }
-  hint.textContent = '';
+  if (!ok){ hint.textContent = '⚠️ ' + t('loginHint'); hint.classList.add('err'); return; }
+  hint.textContent = ''; hint.classList.remove('err');
   saveUser({ name, mobile, google:false });
   document.getElementById('loginModal').classList.remove('show');
   setTimeout(maybeAskIdentity, 350);
 });
+/* --- Google login, mobile-safe (v9): phones use the REDIRECT flow
+       (popups are unreliable/blocked on mobile Chrome and in installed
+       apps); desktop uses popup with automatic redirect fallback.
+       The button works from the first tap — if Firebase is still
+       loading, the tap is queued. Every failure is shown in Bengali
+       in a visible error box + toast, never silent. --- */
+let fbReady = false, fbAuthMod = null, pendingGoogleLogin = false;
+function loginErrText(e){
+  const bn = curLang === 'bn';
+  const code = (e && e.code) || '';
+  const M = {
+    'auth/popup-blocked': bn ? 'পপআপ বন্ধ হয়ে গেছে — আবার চেষ্টা করুন' : 'Popup was blocked — please try again',
+    'auth/popup-closed-by-user': bn ? 'লগইন বাতিল হয়েছে — আবার চেষ্টা করুন' : 'Login was cancelled — please try again',
+    'auth/cancelled-popup-request': bn ? 'আবার চেষ্টা করুন' : 'Please try again',
+    'auth/network-request-failed': bn ? 'ইন্টারনেট সংযোগ নেই — নেট চালু করে আবার চেষ্টা করুন' : 'No internet connection — check your network and try again',
+    'auth/unauthorized-domain': bn ? 'এই ঠিকানা থেকে Google লগইন অনুমোদিত নয় — নাম + মোবাইল দিয়ে লগইন করুন' : 'Google login is not allowed from this address — use name + mobile below',
+    'auth/operation-not-allowed': bn ? 'Google লগইন এখন বন্ধ আছে — নাম + মোবাইল দিয়ে লগইন করুন' : 'Google login is turned off — use name + mobile below',
+    'auth/user-disabled': bn ? 'এই অ্যাকাউন্ট বন্ধ আছে' : 'This account is disabled',
+    'auth/too-many-requests': bn ? 'অনেকবার চেষ্টা হয়েছে — একটু পরে আবার চেষ্টা করুন' : 'Too many attempts — try again later'
+  };
+  return M[code] || (bn ? 'Google লগইন হয়নি — আবার চেষ্টা করুন অথবা নাম + মোবাইল দিয়ে লগইন করুন' : 'Google login failed — try again or use name + mobile below');
+}
+function showLoginError(msg){
+  const hint = document.getElementById('loginHint');
+  hint.textContent = '⚠️ ' + msg;
+  hint.classList.add('err');
+  showToast('⚠️ ' + msg, 5000);
+}
+function clearLoginError(){
+  const hint = document.getElementById('loginHint');
+  hint.textContent = ''; hint.classList.remove('err');
+}
+async function googleLogin(){
+  if (!fbReady || !fbAuthMod){
+    pendingGoogleLogin = true;
+    showToast(curLang === 'bn' ? '⏳ Google লগইন লোড হচ্ছে — একটু অপেক্ষা করুন' : '⏳ Loading Google login — please wait', 4000);
+    return;
+  }
+  clearLoginError();
+  const provider = new fbAuthMod.GoogleAuthProvider();
+  try {
+    if (IS_MOBILE){
+      await fbAuthMod.signInWithRedirect(fbAuth, provider);
+      return; /* page navigates to Google and back */
+    }
+    await fbAuthMod.signInWithPopup(fbAuth, provider);
+    document.getElementById('loginModal').classList.remove('show');
+    showToast(curLang === 'bn' ? '✓ লগইন হয়েছে' : '✓ Logged in', 4000);
+  } catch(e){
+    const code = (e && e.code) || '';
+    if (code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request' || code === 'auth/operation-not-supported-in-this-environment'){
+      try { await fbAuthMod.signInWithRedirect(fbAuth, provider); return; }
+      catch(e2){ showLoginError(loginErrText(e2)); return; }
+    }
+    showLoginError(loginErrText(e));
+  }
+}
+document.getElementById('googleBtn').addEventListener('click', googleLogin);
 document.getElementById('logoutBtn').addEventListener('click', async ()=>{
+  saveUser(null); /* clear local session first so the UI updates at once */
   if (fbAuth && fbSignOut){ try { await fbSignOut(fbAuth); } catch(e){} }
-  saveUser(null);
   document.getElementById('loginModal').classList.remove('show');
+  showToast(curLang === 'bn' ? '👋 লগআউট হয়েছে — আবার আসবেন!' : '👋 Logged out — see you again!');
 });
 (async function initFirebase(){
-  const gbtn = document.getElementById('googleBtn');
   try {
     const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
     const authMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
     const app = appMod.initializeApp(FB_CONFIG);
     window.__fbApp = app;
     fbAuth = authMod.getAuth(app);
+    fbAuthMod = authMod;
     fbSignOut = authMod.signOut;
     try { await authMod.setPersistence(fbAuth, authMod.browserLocalPersistence); } catch(e){}
     authMod.onAuthStateChanged(fbAuth, user=>{
       if (user){
         const prev = currentUser || {};
         saveUser({ name: user.displayName || prev.name || 'User', mobile: prev.mobile || '', google:true, photo: user.photoURL || prev.photo || '' });
+      } else if (currentUser && currentUser.google){
+        saveUser(null); /* Firebase session ended — never resurrect it */
       }
     });
-    gbtn.addEventListener('click', async ()=>{
-      try {
-        const provider = new authMod.GoogleAuthProvider();
-        await authMod.signInWithPopup(fbAuth, provider);
+    /* Complete a mobile redirect login when Google sends the user back */
+    try {
+      const res = await authMod.getRedirectResult(fbAuth);
+      if (res && res.user){
         document.getElementById('loginModal').classList.remove('show');
-      } catch(e){
-        document.getElementById('loginHint').textContent = t('googleFail');
+        showToast((curLang === 'bn' ? '✓ লগইন হয়েছে' : '✓ Logged in') + (res.user.displayName ? ' — ' + res.user.displayName : ''), 4500);
       }
-    });
+    } catch(e){ showLoginError(loginErrText(e)); }
+    fbReady = true;
+    if (pendingGoogleLogin){ pendingGoogleLogin = false; googleLogin(); }
   } catch(e){
-    gbtn.disabled = true;
-    gbtn.title = 'Google login unavailable';
+    showLoginError(curLang === 'bn' ? 'Google লগইন লোড হয়নি — নাম + মোবাইল দিয়ে লগইন করুন' : 'Google login could not load — use name + mobile below');
   }
 })();
 applyLang();
@@ -3498,7 +3580,7 @@ function drawOffer(){ offerPosters.forEach(drawOfferPoster); }
 function makeOfferPoster(kind, x, y, z, ry){
   const c = document.createElement('canvas'); c.width = 1024; c.height = 640;
   const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = MAX_ANISO;
   const p = { ctx:c.getContext('2d'), tex, kind };
   offerPosters.push(p);
   const frame = shadowed(new THREE.Mesh(new THREE.BoxGeometry(2.34, 1.5, 0.07),
@@ -4550,7 +4632,7 @@ const tvChannels = [];
 function makeChannel(slides, startIdx){
   const c = document.createElement('canvas'); c.width = 1024; c.height = 576;
   const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = MAX_ANISO;
   const ch = { ctx:c.getContext('2d'), tex, slides, idx:startIdx || 0 };
   tvChannels.push(ch);
   drawTvSlide(ch);
@@ -4606,7 +4688,7 @@ function buildTVs(){
 function buildOwnerPoster(){
   const loader = new THREE.TextureLoader();
   loader.load('assets/media-generation-owner-poster-0-b3d88b95-bdd6-4b2d-af28-21e659b52dc1.webp', tex=>{
-    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = MAX_ANISO;
     const frame = shadowed(new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.1, 0.05),
       new THREE.MeshStandardMaterial({ color:0xc9a24d, roughness:0.35, metalness:0.8 })));
     frame.position.set(-11.9, 2.05, ROOM.d/2 - 0.04);
@@ -4626,7 +4708,7 @@ function roomSign(textFn, x, y, z, ry, w){
   const c = document.createElement('canvas'); c.width = 1024; c.height = 256;
   const ctx = c.getContext('2d');
   const tex = new THREE.CanvasTexture(c);
-  tex.anisotropy = 4; tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = MAX_ANISO; tex.colorSpace = THREE.SRGBColorSpace;
   function paint(){
     const text = typeof textFn === 'function' ? textFn() : textFn;
     const cw = 1024, ch = 256;
@@ -4828,7 +4910,9 @@ function buildFurniture(){
    ============================================================ */
 const soundBoxes = [];
 let audioCtx = null, musicGain = null, adGain = null, musicEl = null, adEl = null, coopGain = null, coopEl = null;
+let anthemEl = null, anthemGain = null, anthemPlaying = false;
 const COOP_POS = new THREE.Vector3(12.1, 0.8, 4.3);
+const ANTHEM_POS = new THREE.Vector3(-7.9, 1.0, 4.7); /* beside the Bangladesh flag */
 let soundOn = true, audioStarted = false, adsPlaying = false;
 const DEFAULT_AD1 = '১৬ ডিসেম্বর বিজয় দিবস উপলক্ষে কে এস ট্রিগ শপে চলছে ধামাকা অফার! সকল পণ্যে ছাড়। তাড়াতাড়ি করুন, অফার সীমিত সময়ের জন্য!';
 const DEFAULT_AD2 = 'হ্যাপি নিউ ইয়ার ২০২৭ উপলক্ষে কে এস ট্রিগ শপে নতুন বছরের ধামাকা অফার! সকল পণ্যে বিশেষ ছাড়। আজই অর্ডার করুন!';
@@ -4843,19 +4927,27 @@ function initAudio(){
   coopEl.loop = true;
   coopEl.volume = 0;
   coopEl.play().catch(()=>{});
+  /* National anthem "Amar Shonar Bangla" — public-domain composition
+     (Tagore 1905 / tune Gagan Harkara); this recording was synthesized
+     in-house, no commercial recording used. */
+  anthemEl = new Audio('assets/anthem.mp3');
+  anthemEl.addEventListener('ended', ()=>{ anthemPlaying = false; });
   try {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
     musicGain = audioCtx.createGain(); musicGain.gain.value = 0.12; musicGain.connect(audioCtx.destination);
     adGain = audioCtx.createGain(); adGain.gain.value = 0.9; adGain.connect(audioCtx.destination);
     coopGain = audioCtx.createGain(); coopGain.gain.value = 0; coopGain.connect(audioCtx.destination);
+    anthemGain = audioCtx.createGain(); anthemGain.gain.value = 0; anthemGain.connect(audioCtx.destination);
     const ms = audioCtx.createMediaElementSource(musicEl);
     ms.connect(musicGain);
     const as = audioCtx.createMediaElementSource(adEl);
     as.connect(adGain);
     const cs = audioCtx.createMediaElementSource(coopEl);
     cs.connect(coopGain);
-  } catch(e){ audioCtx = null; coopGain = null; /* fallback: element volume in stepAudio */ }
+    const ns = audioCtx.createMediaElementSource(anthemEl);
+    ns.connect(anthemGain);
+  } catch(e){ audioCtx = null; coopGain = null; anthemGain = null; /* fallback: element volume in stepAudio */ }
   if (soundOn) musicEl.play().catch(()=>{});
 }
 window.addEventListener('pointerdown', initAudio, { once:false });
@@ -4903,8 +4995,31 @@ function playAds(){
     adEl.onended = ()=>{ adsPlaying = false; };
   };
 }
+function playAnthem(){
+  initAudio();
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  if (!anthemEl) return;
+  if (anthemPlaying){
+    anthemEl.pause();
+    anthemPlaying = false;
+    if (anthemGain) anthemGain.gain.value = 0; else anthemEl.volume = 0;
+    showToast(curLang === 'bn' ? '⏸ জাতীয় সংগীত থামানো হয়েছে' : '⏸ National anthem paused');
+    return;
+  }
+  if (!soundOn){
+    showToast(curLang === 'bn' ? '🔇 সাউন্ড বন্ধ আছে — 🔊 বাটন চেপে চালু করুন' : '🔇 Sound is off — tap 🔊 to turn it on');
+    return;
+  }
+  anthemEl.currentTime = 0;
+  anthemEl.play().then(()=>{
+    anthemPlaying = true;
+    showToast(curLang === 'bn' ? '🇧🇩 আমার সোনার বাংলা — জাতীয় সংগীত বাজছে' : '🇧🇩 Amar Shonar Bangla — national anthem playing', 5000);
+  }).catch(()=>{
+    showToast(curLang === 'bn' ? '⚠️ সংগীত বাজানো যায়নি — আবার চেষ্টা করুন' : '⚠️ Could not play the anthem — try again');
+  });
+}
 function stepAudio(){
-  if (!soundBoxes.length && !coopEl) return;
+  if (!soundBoxes.length && !coopEl && !anthemEl) return;
   let dmin = 1e9;
   soundBoxes.forEach(b=>{
     const d = player.pos.distanceTo(b.pos);
@@ -4917,6 +5032,11 @@ function stepAudio(){
   const coopLvl = soundOn ? THREE.MathUtils.clamp(1 - dc / 7, 0, 1) * 0.85 : 0;
   if (coopGain) coopGain.gain.value = coopLvl;
   else if (coopEl) coopEl.volume = coopLvl;
+  /* Anthem carries across the shop, loudest near the flag */
+  const da = player.pos.distanceTo(ANTHEM_POS);
+  const anthemLvl = (soundOn && anthemPlaying) ? THREE.MathUtils.clamp(1.2 - da / 11, 0.08, 1) * 0.95 : 0;
+  if (anthemGain) anthemGain.gain.value = anthemLvl;
+  else if (anthemEl) anthemEl.volume = anthemLvl;
 }
 function coopAudioLevel(){ return coopGain ? coopGain.gain.value : (coopEl ? coopEl.volume : 0); }
 function buildSoundBoxes(){
@@ -5056,6 +5176,38 @@ function buildFlag(){
   flagMesh.position.set(-7.9 + 0.6, 2.05, 4.7);
   scene.add(flagMesh);
   flagBase = geo.attributes.position.array.slice();
+  /* Anthem speaker beside the flag — tap to play "Amar Shonar Bangla" */
+  const aStand = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.7, 14),
+    new THREE.MeshStandardMaterial({ color:0x006a4e, roughness:0.4, metalness:0.4 })));
+  aStand.position.set(-7.25, 0.35, 4.7); scene.add(aStand);
+  new GLTFLoader().load('models/speaker.glb', gltf=>{
+    const obj = gltf.scene;
+    obj.traverse(o=>{ if (o.isMesh){ o.castShadow = true; o.receiveShadow = true; o.userData.pid = 'anthem'; pickables.push(o); } });
+    const box = new THREE.Box3().setFromObject(obj);
+    const size = box.getSize(new THREE.Vector3());
+    const sc = 0.5 / Math.max(0.001, size.y);
+    obj.scale.setScalar(sc);
+    const box2 = new THREE.Box3().setFromObject(obj);
+    obj.position.set(-7.25 - (box2.min.x + box2.max.x)/2, 0.7 - box2.min.y, 4.7 - (box2.min.z + box2.max.z)/2);
+    obj.rotation.y = -0.5;
+    scene.add(obj);
+  }, undefined, ()=>{});
+  const aTex = canvasTex(512, 128, (ctx,w,h)=>{
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = '#006a4e';
+    ctx.beginPath(); ctx.roundRect(4, 4, w-8, h-8, 28); ctx.fill();
+    ctx.fillStyle = '#f42a41';
+    ctx.beginPath(); ctx.arc(52, h/2, 26, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+    ctx.font = '800 46px "Hind Siliguri", Inter, Arial, sans-serif';
+    ctx.fillText('জাতীয় সংগীত শুনুন', w/2 + 24, 84);
+  });
+  const aSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map:aTex, transparent:true, depthWrite:false }));
+  aSpr.scale.set(1.05, 0.26, 1);
+  aSpr.position.set(-7.25, 1.5, 4.7);
+  aSpr.userData.pid = 'anthem';
+  pickables.push(aSpr);
+  scene.add(aSpr);
 }
 function stepFlag(t){
   if (!flagMesh) return;
@@ -5575,7 +5727,9 @@ function stepGates(t, dt){
       gt.cool = 5;
       gt.flash = 1;
       if (gt.kind === 'login'){
-        if (!currentUser){
+        if (document.getElementById('loginModal').classList.contains('show')){
+          /* login box already open — don't re-trigger */
+        } else if (!currentUser){
           player.vel.set(0, 0, 0);
           document.getElementById('loginModal').classList.add('show');
           syncBulb();
@@ -5708,6 +5862,8 @@ function stepPerf(dt){
   }
 }
 let frameNo = 0;
+const _camEuler = new THREE.Euler(0, 0, 0, 'YXZ'); /* reused — no per-frame allocation */
+let shadowTick = 0;
 function animate(){
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
@@ -5718,7 +5874,8 @@ function animate(){
   stepMovement(dt);
   camera.position.copy(player.pos);
   camera.position.y += camLift;
-  camera.quaternion.setFromEuler(new THREE.Euler(player.pitch, player.yaw, 0, 'YXZ'));
+  _camEuler.set(player.pitch, player.yaw, 0);
+  camera.quaternion.setFromEuler(_camEuler);
   if (basketAnchor){
     basketAnchor.position.copy(camera.position);
     basketAnchor.rotation.set(0, player.yaw, 0);
@@ -5734,12 +5891,13 @@ function animate(){
   stepPlane(dt);
   stepGates(t, dt);
   stepFlag(t);
-  updatePriceTags();
+  if ((frameNo % 6) === 0) updatePriceTags(); /* distance scaling is slow — 10Hz is plenty */
   if (Math.abs(lightMix - lightTarget) > 0.001){
     lightMix += Math.sign(lightTarget - lightMix) * Math.min(Math.abs(lightTarget - lightMix), dt * 1.4);
     applyLighting(lightMix);
   }
   if ((frameCount++ % 5) === 0) updateChip();
+  if ((shadowTick++ % 3) === 0) renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
 }
 
@@ -5808,7 +5966,7 @@ window.addEventListener('resize', ()=>{
     if (o.isMesh && o.castShadow && o.geometry){
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
       const bs = o.geometry.boundingSphere;
-      if (bs && bs.radius * Math.max(o.scale.x, o.scale.y, o.scale.z) < 0.12) o.castShadow = false;
+      if (bs && bs.radius * Math.max(o.scale.x, o.scale.y, o.scale.z) < (IS_MOBILE ? 0.16 : 0.12)) o.castShadow = false;
     }
   });
   if (!currentUser){
@@ -5868,7 +6026,6 @@ function updateEntryHints(){
     const showBanner = !isStandaloneApp() && !sessGet('sakib3d_appbanner');
     document.getElementById('installTxt').textContent = bn ? '📱 App ডাউনলোড করুন' : '📱 Download App';
     document.getElementById('installBtn').textContent = SETTINGS.apkUrl ? 'User APK' : 'User App';
-    document.getElementById('installAdminBtn').textContent = SETTINGS.adminApkUrl ? 'Admin APK' : 'Admin App';
     banner.classList.toggle('show', !!showBanner);
   }
   const steps = document.getElementById('installSteps');
@@ -5908,13 +6065,8 @@ document.getElementById('installBtn').addEventListener('click', ()=>{
   setManifest('user');
   runInstall();
 });
-document.getElementById('installAdminBtn').addEventListener('click', ()=>{
-  if (SETTINGS.adminApkUrl){ window.open(SETTINGS.adminApkUrl, '_blank'); return; }
-  /* Admin app installs from the #admin page with the admin manifest. */
-  setManifest('admin');
-  if (location.hash !== '#admin') location.hash = 'admin';
-  runInstall();
-});
+/* Admin app is personal-only (Boss): no public download button anywhere.
+   The admin manifest still applies on the PIN-gated #admin page itself. */
 if (location.hash === '#admin') setManifest('admin');
 document.getElementById('fsBtn').addEventListener('click', ()=>{
   try {
@@ -5940,7 +6092,7 @@ window.addEventListener('resize', updateEntryHints);
 window.addEventListener('orientationchange', ()=>setTimeout(updateEntryHints, 120));
 updateEntryHints();
 
-window.__store = { flyTo, VIEWS, openCard, toggleLights, player, PRODUCTS, THREE, scene, camera, renderer, applyTheme, cycleTheme, tvChannels, tvVideoCache, offerPosters, coopAudioLevel, COOP_POS, aiReply, openChat, openWhatsAppCall, pendingSwaps, productGroups, gates, showToast, updateEntryHints, isStandaloneApp, perfState: ()=>({ fps:Math.round(fpsAvg), pr:PR_STEPS[prIndex], calls:renderer.info.render.calls, tris:renderer.info.render.triangles }), presenceState: ()=>({ on: presenceOn, avatars: Object.keys(presenceAvatars).length }), personRegistry, openPersonPanel, showEmoteSprite, showBubbleSprite, handleTap, pickAt, submitWallSearch, wallSearchState: ()=>wallSearchState, stopFly: ()=>{ fly = null; }, placePlayer: (x,y,z,yaw,pitch)=>{ player.pos.set(x,y,z); player.yaw=yaw; player.pitch=pitch; player.vel.set(0,0,0); walkTarget=null; fly=null; prevPX=x; prevPZ=z; } };
+window.__store = { flyTo, VIEWS, openCard, toggleLights, player, PRODUCTS, THREE, scene, camera, renderer, applyTheme, cycleTheme, tvChannels, tvVideoCache, offerPosters, coopAudioLevel, COOP_POS, aiReply, openChat, openWhatsAppCall, pendingSwaps, productGroups, gates, showToast, updateEntryHints, isStandaloneApp, perfState: ()=>({ fps:Math.round(fpsAvg), pr:PR_STEPS[prIndex], calls:renderer.info.render.calls, tris:renderer.info.render.triangles }), presenceState: ()=>({ on: presenceOn, avatars: Object.keys(presenceAvatars).length }), personRegistry, openPersonPanel, showEmoteSprite, showBubbleSprite, handleTap, pickAt, submitWallSearch, playAnthem, anthemState: ()=>({ playing: anthemPlaying, hasEl: !!anthemEl, gain: anthemGain ? anthemGain.gain.value : (anthemEl ? anthemEl.volume : 0) }), wallSearchState: ()=>wallSearchState, stopFly: ()=>{ fly = null; }, placePlayer: (x,y,z,yaw,pitch)=>{ player.pos.set(x,y,z); player.yaw=yaw; player.pitch=pitch; player.vel.set(0,0,0); walkTarget=null; fly=null; prevPX=x; prevPZ=z; } };
 </script>
 </body>
 </html>
