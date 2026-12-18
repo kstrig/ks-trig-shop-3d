@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kstrig.github.io/ks-trig-shop-3d/sitemap.xml
